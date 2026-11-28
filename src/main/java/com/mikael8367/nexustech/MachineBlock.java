@@ -51,6 +51,8 @@ public final class MachineBlock extends Block {
             case CRUSHER: return new MachineTile.Crusher();
             case COMPRESSOR: return new MachineTile.Compressor();
             case LAVA_GENERATOR: return new MachineTile.LavaGenerator();
+            case WIND_GENERATOR: return new MachineTile.WindGenerator();
+            case GEOTHERMAL_GENERATOR: return new MachineTile.GeothermalGenerator();
             default: throw new IllegalStateException();
         }
     }
