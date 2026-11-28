@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "QHQ",
+    "CBC",
+    "QHQ"
+  ],
+  "key": {
+    "Q": {
+      "item": "minecraft:quartz_block"
+    },
+    "H": {
+      "item": "nexustech:hydrogen_cell"
+    },
+    "C": {
+      "item": "minecraft:diamond"
+    },
+    "B": {
+      "item": "nexustech:battery"
+    }
+  },
+  "result": {
+    "item": "nexustech:quantum_reactor"
+  }
+}
