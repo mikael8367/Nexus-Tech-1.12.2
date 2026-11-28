@@ -39,7 +39,14 @@ public final class ModRegistry {
     public static final MachineBlock END_GENERATOR = new MachineBlock("end_generator", MachineTile.Kind.END_GENERATOR);
     public static final MachineBlock WIRELESS_TRANSMITTER = new MachineBlock("wireless_transmitter", MachineTile.Kind.WIRELESS_TRANSMITTER);
     public static final MachineBlock STELLAR_COLLECTOR = new MachineBlock("stellar_collector", MachineTile.Kind.STELLAR_COLLECTOR);
-    public static final MachineBlock[] BLOCKS = { CABLE, SOLAR, GENERATOR, TURBINE, BATTERY, FURNACE, CRUSHER, COMPRESSOR, LAVA_GENERATOR, WIND_GENERATOR, GEOTHERMAL_GENERATOR, CREATIVE_GENERATOR, ENDER_GENERATOR, XP_GENERATOR, MATTER_GENERATOR, ANTIMATTER_GENERATOR, DIMENSIONAL_GENERATOR, BIOMASS_GENERATOR, FUSION_REACTOR, HYDROGEN_GENERATOR, STEAM_TURBINE, END_GENERATOR, WIRELESS_TRANSMITTER, OIL_EXTRACTOR, DIESEL_REFINERY, DIESEL_GENERATOR, STELLAR_COLLECTOR };
+    public static final MachineBlock KINETIC_GENERATOR = new MachineBlock("kinetic_generator", MachineTile.Kind.KINETIC_GENERATOR);
+    public static final MachineBlock SINGULARITY_GENERATOR = new MachineBlock("singularity_generator", MachineTile.Kind.SINGULARITY_GENERATOR);
+    public static final MachineBlock QUANTUM_GENERATOR = new MachineBlock("quantum_generator", MachineTile.Kind.QUANTUM_GENERATOR);
+    public static final MachineBlock DARK_MATTER_GENERATOR = new MachineBlock("dark_matter_generator", MachineTile.Kind.DARK_MATTER_GENERATOR);
+    public static final MachineBlock ENERGY_INFUSER = new MachineBlock("energy_infuser", MachineTile.Kind.ENERGY_INFUSER);
+    public static final MachineBlock ENERGY_REGULATOR = new MachineBlock("energy_regulator", MachineTile.Kind.ENERGY_REGULATOR);
+    public static final MachineBlock ENERGY_STABILIZER = new MachineBlock("energy_stabilizer", MachineTile.Kind.ENERGY_STABILIZER);
+    public static final MachineBlock[] BLOCKS = { CABLE, SOLAR, GENERATOR, TURBINE, BATTERY, FURNACE, CRUSHER, COMPRESSOR, LAVA_GENERATOR, WIND_GENERATOR, GEOTHERMAL_GENERATOR, CREATIVE_GENERATOR, ENDER_GENERATOR, XP_GENERATOR, MATTER_GENERATOR, ANTIMATTER_GENERATOR, DIMENSIONAL_GENERATOR, BIOMASS_GENERATOR, FUSION_REACTOR, HYDROGEN_GENERATOR, STEAM_TURBINE, END_GENERATOR, WIRELESS_TRANSMITTER, OIL_EXTRACTOR, DIESEL_REFINERY, DIESEL_GENERATOR, STELLAR_COLLECTOR, KINETIC_GENERATOR, SINGULARITY_GENERATOR, QUANTUM_GENERATOR, DARK_MATTER_GENERATOR, ENERGY_INFUSER, ENERGY_REGULATOR, ENERGY_STABILIZER };
     private ModRegistry() { }
     @SubscribeEvent public static void blocks(RegistryEvent.Register<Block> event) {
         for (Block block : BLOCKS) event.getRegistry().register(block);
@@ -79,6 +86,13 @@ public final class ModRegistry {
         GameRegistry.registerTileEntity(SpecialMachineTileTypes.SteamTurbine.class, id("steam_turbine"));
         GameRegistry.registerTileEntity(SpecialMachineTileTypes.EndGenerator.class, id("end_generator"));
         GameRegistry.registerTileEntity(SpecialMachineTileTypes.StellarCollector.class, id("stellar_collector"));
+        GameRegistry.registerTileEntity(SpecialMachineTileTypes.KineticGenerator.class, id("kinetic_generator"));
+        GameRegistry.registerTileEntity(SpecialMachineTileTypes.SingularityGenerator.class, id("singularity_generator"));
+        GameRegistry.registerTileEntity(SpecialMachineTileTypes.QuantumGenerator.class, id("quantum_generator"));
+        GameRegistry.registerTileEntity(SpecialMachineTileTypes.DarkMatterGenerator.class, id("dark_matter_generator"));
+        GameRegistry.registerTileEntity(MachineTile.EnergyInfuser.class, id("energy_infuser"));
+        GameRegistry.registerTileEntity(MachineTile.EnergyRegulator.class, id("energy_regulator"));
+        GameRegistry.registerTileEntity(MachineTile.EnergyStabilizer.class, id("energy_stabilizer"));
     }
     private static ResourceLocation id(String path) { return new ResourceLocation(NexusTech.MODID, path); }
 }
