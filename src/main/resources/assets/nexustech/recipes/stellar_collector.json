@@ -1,0 +1,28 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "GQG",
+    "SPS",
+    "GCG"
+  ],
+  "key": {
+    "G": {
+      "item": "minecraft:gold_ingot"
+    },
+    "Q": {
+      "item": "minecraft:quartz"
+    },
+    "S": {
+      "item": "nexustech:solar_panel"
+    },
+    "P": {
+      "item": "minecraft:daylight_detector"
+    },
+    "C": {
+      "item": "nexustech:energy_cable"
+    }
+  },
+  "result": {
+    "item": "nexustech:stellar_collector"
+  }
+}
