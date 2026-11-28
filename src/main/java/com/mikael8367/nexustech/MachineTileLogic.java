@@ -79,6 +79,10 @@ final class MachineTileLogic {
             if (input.getItem() == net.minecraft.item.Item.getItemFromBlock(Blocks.GRAVEL) && input.getMetadata() == 0) return new ItemStack(Blocks.SAND);
             if (input.getItem() == net.minecraft.item.Item.getItemFromBlock(Blocks.IRON_ORE) && input.getMetadata() == 0) return new ItemStack(Items.IRON_INGOT, 2);
             if (input.getItem() == net.minecraft.item.Item.getItemFromBlock(Blocks.GOLD_ORE) && input.getMetadata() == 0) return new ItemStack(Items.GOLD_INGOT, 2);
+        } else if (kind == Kind.OIL_EXTRACTOR) {
+            if (input.getItem() == Items.WHEAT_SEEDS || input.getItem() == Items.MELON_SEEDS || input.getItem() == Items.PUMPKIN_SEEDS || input.getItem() == Items.BEETROOT_SEEDS || input.getItem() == Items.WHEAT || input.getItem() == Items.CARROT || input.getItem() == Items.POTATO || input.getItem() == Items.BEETROOT || input.getItem() == Items.REEDS) return new ItemStack(DieselItems.CRUDE_OIL_BOTTLE);
+        } else if (kind == Kind.DIESEL_REFINERY) {
+            if (input.getItem() == DieselItems.CRUDE_OIL_BOTTLE) return new ItemStack(DieselItems.DIESEL_BOTTLE);
         } else if (kind == Kind.COMPRESSOR) {
             if (input.getItem() == Items.COAL && input.getMetadata() == 0) return new ItemStack(Blocks.COAL_BLOCK);
             if (input.getItem() == Items.IRON_INGOT) return new ItemStack(Blocks.IRON_BLOCK);
@@ -137,7 +141,7 @@ final class MachineTileLogic {
         if (state.getBlock() == Blocks.LAVA && state.getValue(BlockLiquid.LEVEL) == 0) generate(tile, 24);
     }
     static boolean isFuelGenerator(Kind kind) {
-        return kind == Kind.ENDER_GENERATOR || kind == Kind.XP_GENERATOR || kind == Kind.MATTER_GENERATOR
+        return kind == Kind.DIESEL_GENERATOR || kind == Kind.ENDER_GENERATOR || kind == Kind.XP_GENERATOR || kind == Kind.MATTER_GENERATOR
                 || kind == Kind.ANTIMATTER_GENERATOR || kind == Kind.BIOMASS_GENERATOR || kind == Kind.FUSION_REACTOR
                 || kind == Kind.HYDROGEN_GENERATOR || kind == Kind.STEAM_TURBINE || kind == Kind.END_GENERATOR;
     }
@@ -147,6 +151,7 @@ final class MachineTileLogic {
         if (input == null || input.isEmpty()) return 0;
         net.minecraft.item.Item item = input.getItem();
         switch (kind) {
+            case DIESEL_GENERATOR: return item == DieselItems.DIESEL_BOTTLE ? 300 : 0;
             case ENDER_GENERATOR: return item == Items.ENDER_PEARL ? 100 : 0;
             case XP_GENERATOR: return item == Items.EXPERIENCE_BOTTLE ? 80 : 0;
             case MATTER_GENERATOR: return item == NexusFuelItems.MATTER_CELL ? 200 : 0;
@@ -166,6 +171,7 @@ final class MachineTileLogic {
 
     static int fuelFePerTick(Kind kind) {
         switch (kind) {
+            case DIESEL_GENERATOR: return 40;
             case ENDER_GENERATOR: return 32;
             case XP_GENERATOR: return 12;
             case MATTER_GENERATOR: return 20;
@@ -180,7 +186,7 @@ final class MachineTileLogic {
     }
 
     private static ItemStack fuelContainer(Kind kind, ItemStack input) {
-        if (kind == Kind.XP_GENERATOR) return new ItemStack(Items.GLASS_BOTTLE);
+        if (kind == Kind.XP_GENERATOR || kind == Kind.DIESEL_GENERATOR) return new ItemStack(Items.GLASS_BOTTLE);
         return input.getItem().getContainerItem(input);
     }
 
