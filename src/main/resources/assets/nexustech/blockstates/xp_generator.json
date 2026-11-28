@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "normal": {
+      "model": "nexustech:xp_generator"
+    }
+  }
+}
