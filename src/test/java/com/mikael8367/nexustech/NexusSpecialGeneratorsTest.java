@@ -18,6 +18,7 @@ public final class NexusSpecialGeneratorsTest {
     }
     public static void main(String[] args) {
         Bootstrap.register();
+        net.minecraft.tileentity.TileEntity.register("test:cosmicgenerator", SpecialMachineTileTypes.CosmicGenerator.class);
         MachineTile.Kind[] expected = { MachineTile.Kind.CREATIVE_GENERATOR, MachineTile.Kind.ENDER_GENERATOR,
                 MachineTile.Kind.XP_GENERATOR, MachineTile.Kind.MATTER_GENERATOR, MachineTile.Kind.ANTIMATTER_GENERATOR,
                 MachineTile.Kind.DIMENSIONAL_GENERATOR, MachineTile.Kind.BIOMASS_GENERATOR, MachineTile.Kind.FUSION_REACTOR,
