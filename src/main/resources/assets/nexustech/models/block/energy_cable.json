@@ -8,6 +8,38 @@
   "elements": [
     {
       "from": [
+        6,
+        6,
+        6
+      ],
+      "to": [
+        10,
+        10,
+        10
+      ],
+      "faces": {
+        "down": {
+          "texture": "#jacket"
+        },
+        "up": {
+          "texture": "#jacket"
+        },
+        "north": {
+          "texture": "#jacket"
+        },
+        "south": {
+          "texture": "#jacket"
+        },
+        "west": {
+          "texture": "#jacket"
+        },
+        "east": {
+          "texture": "#jacket"
+        }
+      }
+    },
+    {
+      "from": [
         0,
         6,
         6
