@@ -119,7 +119,7 @@ public final class NexusEnergyProcessorsTest {
         eq(16, throwing.energy, "throwing capability cannot grant free FE");
 
         NexusEnergyTestSupport.FakeWorld world = NexusEnergyTestSupport.world(false);
-        MachineTile.EnergyRegulator regulator = new MachineTile.EnergyRegulator();
+        MachineTile.EnergyRegulator regulator = new MachineTile.EnergyRegulator() { @Override public void markDirty() { } };
         NexusEnergyTestSupport.ok(world != null, "test world created");
         world.put(NexusEnergyTestSupport.O, regulator);
         IEnergyStorage reg = regulator.getCapability(CapabilityEnergy.ENERGY, null);
@@ -136,7 +136,7 @@ public final class NexusEnergyProcessorsTest {
         eq(128, reg.getEnergyStored(), "regulator output debit conserved");
 
         NexusEnergyTestSupport.FakeWorld flow = NexusEnergyTestSupport.world(false);
-        MachineTile.EnergyStabilizer stabilizer = new MachineTile.EnergyStabilizer();
+        MachineTile.EnergyStabilizer stabilizer = new MachineTile.EnergyStabilizer() { @Override public void markDirty() { } };
         NexusEnergyTestSupport.Endpoint donor = new NexusEnergyTestSupport.Endpoint(100, false, true);
         NexusEnergyTestSupport.Endpoint load = new NexusEnergyTestSupport.Endpoint(0, true, false);
         flow.put(NexusEnergyTestSupport.O, stabilizer);
