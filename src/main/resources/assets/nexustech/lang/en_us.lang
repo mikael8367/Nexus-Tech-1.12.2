@@ -103,3 +103,6 @@ item.nexustech.diesel_bottle.name=Diesel Bottle
 item.diesel_bottle.name=Diesel Bottle
 tile.nexustech.oil_well.structure=Structure: four iron-bar legs and an iron-block crown
 tile.nexustech.oil_well.no_deposit=No source petroleum below
+
+fluid.nexustech_petroleum=Petroleum
+tile.nexustech.nexustech_petroleum.name=Petroleum
