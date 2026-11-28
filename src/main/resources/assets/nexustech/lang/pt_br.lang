@@ -86,6 +86,8 @@ item.nexustech.antimatter.name=Antimatéria
 item.antimatter.name=Antimatéria
 item.nexustech.steam_cell.name=Célula de Vapor
 item.steam_cell.name=Célula de Vapor
+item.nexustech.radioactive_fuel_cell.name=Célula de Combustível Radioativo
+item.radioactive_fuel_cell.name=Célula de Combustível Radioativo
 
 item.nexustech.matter_cell.name=Célula de Matéria
 item.nexustech.antimatter_cell.name=Célula de Antimatéria
@@ -117,9 +119,15 @@ tile.nexustech.quantum_generator.name=Gerador Quântico
 tile.quantum_generator.name=Gerador Quântico
 tile.nexustech.dark_matter_generator.name=Gerador de Matéria Escura
 tile.dark_matter_generator.name=Gerador de Matéria Escura
+tile.nexustech.radioactive_generator.name=Gerador Radioativo
+tile.radioactive_generator.name=Gerador Radioativo
 tile.nexustech.energy_infuser.name=Infusor Energético
 tile.energy_infuser.name=Infusor Energético
 tile.nexustech.energy_regulator.name=Regulador de Energia
 tile.energy_regulator.name=Regulador de Energia
 tile.nexustech.energy_stabilizer.name=Estabilizador de Energia
 tile.energy_stabilizer.name=Estabilizador de Energia
+
+tile.nexustech.cosmic_generator.name=Gerador Cósmico
+tile.cosmic_generator.name=Gerador Cósmico
+item.nexustech.cosmic_cell.name=Célula Cósmica

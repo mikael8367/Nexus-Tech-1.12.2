@@ -19,4 +19,6 @@ public final class SpecialMachineTileTypes {
     public static class SingularityGenerator extends MachineTile { public SingularityGenerator() { super(Kind.SINGULARITY_GENERATOR, 80000, 2); } }
     public static class QuantumGenerator extends MachineTile { public QuantumGenerator() { super(Kind.QUANTUM_GENERATOR, 20000, 2); } }
     public static class DarkMatterGenerator extends MachineTile { public DarkMatterGenerator() { super(Kind.DARK_MATTER_GENERATOR, 30000, 2); } }
+    public static class RadioactiveGenerator extends MachineTile { public RadioactiveGenerator() { super(Kind.RADIOACTIVE_GENERATOR, 60000, 2); } }
+    public static class CosmicGenerator extends MachineTile { public CosmicGenerator() { super(Kind.COSMIC_GENERATOR, 40000, 2); } }
 }

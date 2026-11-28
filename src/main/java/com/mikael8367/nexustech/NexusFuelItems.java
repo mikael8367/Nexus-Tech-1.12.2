@@ -13,6 +13,8 @@ public final class NexusFuelItems {
     public static final Item ANTIMATTER_CELL = fuelCell("antimatter_cell");
     public static final Item HYDROGEN_CELL = fuelCell("hydrogen_cell");
     public static final Item STEAM_CELL = fuelCell("steam_cell");
+    public static final Item RADIOACTIVE_FUEL_CELL = fuelCell("radioactive_fuel_cell");
+    public static final Item COSMIC_CELL = fuelCell("cosmic_cell");
 
     private NexusFuelItems() { }
 
@@ -29,5 +31,7 @@ public final class NexusFuelItems {
         event.getRegistry().register(ANTIMATTER_CELL);
         event.getRegistry().register(HYDROGEN_CELL);
         event.getRegistry().register(STEAM_CELL);
+        event.getRegistry().register(RADIOACTIVE_FUEL_CELL);
+        event.getRegistry().register(COSMIC_CELL);
     }
 }
