@@ -4,9 +4,11 @@ on:
   push:
     branches:
       - isolated/diesel-petroleum-integration-20261128
+      - isolated/machines-expansion-20261128
   pull_request:
     branches:
       - isolated/diesel-petroleum-integration-20261128
+      - isolated/machines-expansion-20261128
   workflow_dispatch:
 
 permissions:
