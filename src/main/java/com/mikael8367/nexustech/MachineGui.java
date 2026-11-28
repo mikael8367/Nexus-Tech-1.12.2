@@ -34,7 +34,7 @@ public final class MachineGui extends GuiContainer {
         if (tile.kind == MachineTile.Kind.GENERATOR || tile.kind == MachineTile.Kind.LAVA_GENERATOR || MachineTileLogic.isFuelGenerator(tile.kind)) fontRenderer.drawString("Burn: " + tile.burn + " / " + tile.burnTotal, 8, 58, 4210752);
         if ((tile.kind == MachineTile.Kind.FURNACE || tile.kind == MachineTile.Kind.CRUSHER || tile.kind == MachineTile.Kind.COMPRESSOR)) fontRenderer.drawString("Progress: " + tile.cook + " / " + MachineTile.FURNACE_TIME, 8, 58, 4210752);
         if (tile.kind == MachineTile.Kind.ENERGY_INFUSER || tile.kind == MachineTile.Kind.ENERGY_COMPRESSOR) {
-            net.minecraftforge.energy.IEnergyStorage target = MachineTileLogic.chargingStorage(tile);
+            net.minecraftforge.energy.IEnergyStorage target = EnergyMachineLogic.chargingStorage(tile);
             if (target != null) fontRenderer.drawString("Item FE: " + target.getEnergyStored() + " / " + target.getMaxEnergyStored(), 8, 58, 4210752);
         }
     }
@@ -59,7 +59,7 @@ public final class MachineGui extends GuiContainer {
             int progress;
             if (tile.kind == MachineTile.Kind.LAVA_GENERATOR) progress = 0;
             else if (tile.kind == MachineTile.Kind.ENERGY_INFUSER || tile.kind == MachineTile.Kind.ENERGY_COMPRESSOR) {
-                net.minecraftforge.energy.IEnergyStorage target = MachineTileLogic.chargingStorage(tile);
+                net.minecraftforge.energy.IEnergyStorage target = EnergyMachineLogic.chargingStorage(tile);
                 progress = target == null || target.getMaxEnergyStored() <= 0 ? 0 : Math.min(24, Math.max(0, target.getEnergyStored()) * 24 / target.getMaxEnergyStored());
             } else progress = Math.min(24, Math.max(0, tile.cook) * 24 / MachineTile.FURNACE_TIME);
             if (progress > 0) drawTexturedModalRect(guiLeft + 79, guiTop + 34, 176, 14, progress, 16);
