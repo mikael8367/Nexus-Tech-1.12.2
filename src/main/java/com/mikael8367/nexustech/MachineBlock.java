@@ -53,7 +53,7 @@ public final class MachineBlock extends Block {
             case LAVA_GENERATOR: return new MachineTile.LavaGenerator();
             case WIND_GENERATOR: return new MachineTile.WindGenerator();
             case GEOTHERMAL_GENERATOR: return new MachineTile.GeothermalGenerator();
-            case OIL_EXTRACTOR: return new MachineTile.OilExtractor();
+            case OIL_EXTRACTOR: return new OilWellTile();
             case DIESEL_REFINERY: return new MachineTile.DieselRefinery();
             case DIESEL_GENERATOR: return new MachineTile.DieselGenerator();
             case WIRELESS_TRANSMITTER: return new MachineTile.WirelessTransmitter();
@@ -73,6 +73,10 @@ public final class MachineBlock extends Block {
     }
     @Override public boolean onBlockActivated(World world, BlockPos pos, IBlockState state, EntityPlayer player, EnumHand hand, EnumFacing side, float x, float y, float z) {
         if (kind == MachineTile.Kind.CABLE) return false;
+        if (kind == MachineTile.Kind.OIL_EXTRACTOR) {
+            TileEntity tile = world.getTileEntity(pos);
+            if (tile instanceof OilWellTile && ((OilWellTile) tile).tryFillBucket(player, hand)) return true;
+        }
         if (!world.isRemote && world.getTileEntity(pos) instanceof MachineTile) player.openGui(NexusTech.INSTANCE, 0, world, pos.getX(), pos.getY(), pos.getZ());
         return true;
     }
