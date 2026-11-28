@@ -69,6 +69,13 @@ public final class MachineBlock extends Block {
             case STEAM_TURBINE: return new SpecialMachineTileTypes.SteamTurbine();
             case END_GENERATOR: return new SpecialMachineTileTypes.EndGenerator();
             case STELLAR_COLLECTOR: return new SpecialMachineTileTypes.StellarCollector();
+            case KINETIC_GENERATOR: return new SpecialMachineTileTypes.KineticGenerator();
+            case SINGULARITY_GENERATOR: return new SpecialMachineTileTypes.SingularityGenerator();
+            case QUANTUM_GENERATOR: return new SpecialMachineTileTypes.QuantumGenerator();
+            case DARK_MATTER_GENERATOR: return new SpecialMachineTileTypes.DarkMatterGenerator();
+            case ENERGY_INFUSER: return new MachineTile.EnergyInfuser();
+            case ENERGY_REGULATOR: return new MachineTile.EnergyRegulator();
+            case ENERGY_STABILIZER: return new MachineTile.EnergyStabilizer();
             default: throw new IllegalStateException();
         }
     }
