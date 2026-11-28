@@ -172,8 +172,20 @@ public final class WirelessEnergy {
                     && world.isBlockLoaded(pos);
         }
 
+        private boolean excludedWirelessTarget() {
+            if (!(tile instanceof MachineTile)) return false;
+            MachineTile.Kind kind = ((MachineTile) tile).kind;
+            // Never bounce FE back into a source, cable network, or another transmitter.
+            return kind == MachineTile.Kind.CABLE || kind == MachineTile.Kind.WIRELESS_TRANSMITTER
+                    || kind == MachineTile.Kind.SOLAR || kind == MachineTile.Kind.TURBINE
+                    || kind == MachineTile.Kind.GENERATOR || kind == MachineTile.Kind.LAVA_GENERATOR
+                    || kind == MachineTile.Kind.WIND_GENERATOR || kind == MachineTile.Kind.GEOTHERMAL_GENERATOR
+                    || kind == MachineTile.Kind.CREATIVE_GENERATOR || kind == MachineTile.Kind.DIMENSIONAL_GENERATOR
+                    || MachineTileLogic.isFuelGenerator(kind);
+        }
+
         @Override public boolean canReceive() {
-            if (!loadedAndValid()) return false;
+            if (!loadedAndValid() || excludedWirelessTarget()) return false;
             for (EnumFacing side : EnumFacing.VALUES) {
                 IEnergyStorage storage = tile.getCapability(CapabilityEnergy.ENERGY, side);
                 if (storage != null && storage.canReceive()) return true;
@@ -182,7 +194,7 @@ public final class WirelessEnergy {
         }
 
         @Override public int receive(int amount, boolean simulate) {
-            if (!loadedAndValid()) return 0;
+            if (!loadedAndValid() || excludedWirelessTarget()) return 0;
             for (EnumFacing side : EnumFacing.VALUES) {
                 IEnergyStorage storage = tile.getCapability(CapabilityEnergy.ENERGY, side);
                 if (storage == null || !storage.canReceive()) continue;
