@@ -14,4 +14,5 @@ public final class SpecialMachineTileTypes {
     public static class HydrogenGenerator extends MachineTile { public HydrogenGenerator() { super(Kind.HYDROGEN_GENERATOR, 30000, 2); } }
     public static class SteamTurbine extends MachineTile { public SteamTurbine() { super(Kind.STEAM_TURBINE, 30000, 2); } }
     public static class EndGenerator extends MachineTile { public EndGenerator() { super(Kind.END_GENERATOR, 60000, 2); } }
+    public static class StellarCollector extends MachineTile { public StellarCollector() { super(Kind.STELLAR_COLLECTOR, 20000, 0); } }
 }
