@@ -18,7 +18,8 @@ import net.minecraftforge.items.ItemStackHandler;
 import net.minecraftforge.items.IItemHandler;
 
 public abstract class MachineTile extends TileEntity implements ITickable {
-    public enum Kind { CABLE, SOLAR, GENERATOR, TURBINE, BATTERY, FURNACE, CRUSHER, COMPRESSOR, LAVA_GENERATOR }
+    // Append new kinds so existing enum ordinals remain stable for any saved data.
+    public enum Kind { CABLE, SOLAR, GENERATOR, TURBINE, BATTERY, FURNACE, CRUSHER, COMPRESSOR, LAVA_GENERATOR, WIND_GENERATOR, GEOTHERMAL_GENERATOR }
     public static final int FURNACE_TIME = 200, FURNACE_COST = 20;
     public static final int LAVA_BURN_TIME = 1000, LAVA_FE_PER_TICK = 40;
     public final Kind kind;
@@ -77,6 +78,8 @@ public abstract class MachineTile extends TileEntity implements ITickable {
     public static class Crusher extends MachineTile { public Crusher() { super(Kind.CRUSHER, 20000, 2); } }
     public static class Compressor extends MachineTile { public Compressor() { super(Kind.COMPRESSOR, 20000, 2); } }
     public static class LavaGenerator extends MachineTile { public LavaGenerator() { super(Kind.LAVA_GENERATOR, 20000, 2); } }
+    public static class WindGenerator extends MachineTile { public WindGenerator() { super(Kind.WIND_GENERATOR, 20000, 0); } }
+    public static class GeothermalGenerator extends MachineTile { public GeothermalGenerator() { super(Kind.GEOTHERMAL_GENERATOR, 20000, 0); } }
 
     final net.minecraft.world.World logicWorld() { return world; }
     final net.minecraft.util.math.BlockPos logicPos() { return pos; }
@@ -124,7 +127,7 @@ public abstract class MachineTile extends TileEntity implements ITickable {
             int free = receiveEnergy(Integer.MAX_VALUE - available, true);
             return available + free;
         }
-        @Override public boolean canExtract() { return (kind == Kind.CABLE && side != null) || kind == Kind.BATTERY || kind == Kind.SOLAR || kind == Kind.GENERATOR || kind == Kind.TURBINE || kind == Kind.LAVA_GENERATOR; }
+        @Override public boolean canExtract() { return (kind == Kind.CABLE && side != null) || kind == Kind.BATTERY || kind == Kind.SOLAR || kind == Kind.GENERATOR || kind == Kind.TURBINE || kind == Kind.LAVA_GENERATOR || kind == Kind.WIND_GENERATOR || kind == Kind.GEOTHERMAL_GENERATOR; }
         @Override public boolean canReceive() { return (kind == Kind.CABLE && side != null) || kind == Kind.BATTERY || kind == Kind.FURNACE || kind == Kind.CRUSHER || kind == Kind.COMPRESSOR; }
     }
     @Override public void update() {
@@ -138,6 +141,8 @@ public abstract class MachineTile extends TileEntity implements ITickable {
             case FURNACE: MachineTileLogic.tickFurnace(this); break;
             case CRUSHER: case COMPRESSOR: MachineTileLogic.tickProcessor(this); break;
             case LAVA_GENERATOR: MachineTileLogic.tickLavaGenerator(this); break;
+            case WIND_GENERATOR: MachineTileLogic.tickWindGenerator(this); break;
+            case GEOTHERMAL_GENERATOR: MachineTileLogic.tickGeothermalGenerator(this); break;
             default: break;
         }
         if (kind == Kind.BATTERY || kind == Kind.FURNACE || kind == Kind.CRUSHER || kind == Kind.COMPRESSOR) {
@@ -150,7 +155,7 @@ public abstract class MachineTile extends TileEntity implements ITickable {
                 } finally { energyTransfer = false; }
             }
         }
-        if (kind == Kind.SOLAR || kind == Kind.TURBINE || kind == Kind.GENERATOR || kind == Kind.BATTERY || kind == Kind.LAVA_GENERATOR) {
+        if (kind == Kind.SOLAR || kind == Kind.TURBINE || kind == Kind.GENERATOR || kind == Kind.BATTERY || kind == Kind.LAVA_GENERATOR || kind == Kind.WIND_GENERATOR || kind == Kind.GEOTHERMAL_GENERATOR) {
             int available = Math.min(energy, kind == Kind.BATTERY ? 128 : 100);
             if (available > 0) {
                 // Reserve before callbacks; no callback can use the same FE twice
