@@ -13,6 +13,9 @@ public class NovaSchematicTest {
     }
     public static void main(String[] args) throws Exception {
         NovaSchematic s=NovaSchematic.loadResource(); List<NovaSchematic.Cell> cells=s.snapshot(); check(cells.size()==210); int tileCount=0,air=0;
+        NovaSchematic small=NovaSchematic.loadResource(NovaSchematic.Resource.ANEXO_5X2X5);
+        check(small.width()==5&&small.height()==2&&small.length()==5&&small.volume()==50);
+        for(NovaSchematic.Cell c:small.snapshot()) { check(c.metadata<=15); check(c.tileCopy()==null); }
         for(int i=0;i<cells.size();i++) { NovaSchematic.Cell c=cells.get(i); check(i==(c.y*7+c.z)*6+c.x); check(c.metadata<=15); if(c.id==0) air++; if(c.tileCopy()!=null) { tileCount++; NBTTagCompound t=c.tileCopy(); check(t.getInteger("x")==c.x&&t.getInteger("y")==c.y&&t.getInteger("z")==c.z); String id=t.getString("id"); t.setString("id","mutated"); check(c.tileCopy().getString("id").equals(id)); } }
         System.out.println("Resource: cells="+cells.size()+" tiles="+tileCount+" numeric-air="+air+" offsets="+Arrays.toString(s.worldEditOffsets())); check(tileCount==4); check(air==119);
         NBTTagCompound n=valid(); NovaSchematic snapshot=NovaSchematic.inspect(n); n.getByteArray("Blocks")[0]=2; check(snapshot.snapshot().get(0).id==1);
@@ -42,7 +45,9 @@ public class NovaSchematicTest {
         n=valid(); list=new NBTTagList(); tile=new NBTTagCompound(); tile.setInteger("x",0);tile.setInteger("y",0);tile.setInteger("z",0);list.appendTag(tile); n.setTag("TileEntities",list); rejected(n);
         n=valid(); n.setString("WEOffsetX","bad"); n.setInteger("WEOffsetY",0);n.setInteger("WEOffsetZ",0); rejected(n);
         try { NovaSchematic.inspect(null); throw new AssertionError("null accepted"); } catch(IllegalArgumentException expected) { checks++; }
-        compareOriginal(args[0],s);
+        if(args.length>1) throw new IllegalArgumentException("expected at most one original schematic path");
+        if(args.length==1) compareOriginal(args[0],s);
+        else System.out.println("SKIP original-file comparison (no external source path supplied)");
         System.out.println("PASS "+checks+" checks (offline NBT only; no world generation)");
     }
     static String hex(byte[] b) { StringBuilder x=new StringBuilder(); for(byte v:b)x.append(String.format("%02x",v&255)); return x.toString(); }
