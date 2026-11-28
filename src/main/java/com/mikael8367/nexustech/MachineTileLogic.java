@@ -175,7 +175,8 @@ final class MachineTileLogic {
         return kind == Kind.DIESEL_GENERATOR || kind == Kind.ENDER_GENERATOR || kind == Kind.XP_GENERATOR || kind == Kind.MATTER_GENERATOR
                 || kind == Kind.ANTIMATTER_GENERATOR || kind == Kind.BIOMASS_GENERATOR || kind == Kind.FUSION_REACTOR
                 || kind == Kind.HYDROGEN_GENERATOR || kind == Kind.STEAM_TURBINE || kind == Kind.END_GENERATOR
-                || kind == Kind.SINGULARITY_GENERATOR || kind == Kind.QUANTUM_GENERATOR || kind == Kind.DARK_MATTER_GENERATOR;
+                || kind == Kind.SINGULARITY_GENERATOR || kind == Kind.QUANTUM_GENERATOR || kind == Kind.DARK_MATTER_GENERATOR
+                || kind == Kind.RADIOACTIVE_GENERATOR || kind == Kind.COSMIC_GENERATOR;
     }
 
     /** Duration is measured in server ticks and only accepts the explicitly supported real items. */
@@ -200,6 +201,8 @@ final class MachineTileLogic {
             case SINGULARITY_GENERATOR: return item == Items.NETHER_STAR ? 500 : 0;
             case QUANTUM_GENERATOR: return item == Items.DIAMOND ? 200 : 0;
             case DARK_MATTER_GENERATOR: return item == Items.GHAST_TEAR ? 200 : 0;
+            case RADIOACTIVE_GENERATOR: return item == NexusFuelItems.RADIOACTIVE_FUEL_CELL ? 600 : 0;
+            case COSMIC_GENERATOR: return item == NexusFuelItems.COSMIC_CELL ? 200 : 0;
             default: return 0;
         }
     }
@@ -219,6 +222,8 @@ final class MachineTileLogic {
             case SINGULARITY_GENERATOR: return 80;
             case QUANTUM_GENERATOR: return 16;
             case DARK_MATTER_GENERATOR: return 30;
+            case RADIOACTIVE_GENERATOR: return 50;
+            case COSMIC_GENERATOR: return 40;
             default: return 0;
         }
     }
