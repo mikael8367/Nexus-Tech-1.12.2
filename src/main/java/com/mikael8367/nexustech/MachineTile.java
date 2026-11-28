@@ -53,8 +53,8 @@ inventory = new ItemStackHandler(slots){
 if(kind == Kind.GENERATOR)return slot == 0 && TileEntityFurnace.getItemBurnTime(stack)> 0;
 if(kind == Kind.FURNACE)return slot == 0 && !FurnaceRecipes.instance().getSmeltingResult(stack).isEmpty();
 if(kind == Kind.CRUSHER || kind == Kind.COMPRESSOR)return slot == 0 && !MachineTileLogic.processResult(kind,stack).isEmpty();
-if(kind == Kind.ENERGY_INFUSER)return slot == 0 && MachineTileLogic.isChargeable(stack,false);
-if(kind == Kind.ENERGY_COMPRESSOR)return slot == 0 && MachineTileLogic.isChargeable(stack,true);
+if(kind == Kind.ENERGY_INFUSER)return slot == 0 && EnergyMachineLogic.isChargeable(stack,false);
+if(kind == Kind.ENERGY_COMPRESSOR)return slot == 0 && EnergyMachineLogic.isChargeable(stack,true);
 if(kind == Kind.LAVA_GENERATOR)return slot == 0 && !stack.isEmpty()&& stack.getItem()== Items.LAVA_BUCKET;
 if(MachineTileLogic.isFuelGenerator(kind))return slot == 0 && MachineTileLogic.fuelDuration(kind,stack)> 0;
 return false;
@@ -135,8 +135,8 @@ case TURBINE: if(MachineTileLogic.flowingWater(this))MachineTileLogic.generate(t
 case GENERATOR: MachineTileLogic.tickGenerator(this);break;
 case FURNACE: MachineTileLogic.tickFurnace(this);break;
 case CRUSHER: case COMPRESSOR: MachineTileLogic.tickProcessor(this);break;
-case ENERGY_INFUSER: MachineTileLogic.tickEnergyMachine(this,false);break;
-case ENERGY_COMPRESSOR: MachineTileLogic.tickEnergyMachine(this,true);break;
+case ENERGY_INFUSER: EnergyMachineLogic.tickEnergyMachine(this,false);break;
+case ENERGY_COMPRESSOR: EnergyMachineLogic.tickEnergyMachine(this,true);break;
 case LAVA_GENERATOR: MachineTileLogic.tickLavaGenerator(this);break;
 case WIND_GENERATOR: MachineTileLogic.tickWindGenerator(this);break;
 case GEOTHERMAL_GENERATOR: MachineTileLogic.tickGeothermalGenerator(this);break;
