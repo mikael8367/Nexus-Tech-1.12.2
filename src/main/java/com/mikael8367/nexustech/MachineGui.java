@@ -32,10 +32,10 @@ public final class MachineGui extends GuiContainer {
  default: break;
  }
  fontRenderer.drawString(title, 8, 6, 4210752);
- fontRenderer.drawString(tile.kind == MachineTile.Kind.CREATIVE_GENERATOR ? "FE: \u221e" : "FE: " + tile.energy + " / " + tile.capacity, 8, 71, 4210752);
+ fontRenderer.drawString(tile.kind == MachineTile.Kind.CREATIVE_GENERATOR ? "FE: \u221e" : tile.kind == MachineTile.Kind.OIL_WELL ? "FE: " + tile.energy + " Oil: " + tile.oilReserve : "FE: " + tile.energy + " / " + tile.capacity, 8, 71, 4210752);
  if (tile.kind == MachineTile.Kind.GENERATOR || tile.kind == MachineTile.Kind.LAVA_GENERATOR || MachineTileLogic.isFuelGenerator(tile.kind)) fontRenderer.drawString("Burn: " + tile.burn + " / " + tile.burnTotal, 8, 58, 4210752);
  if ((tile.kind == MachineTile.Kind.FURNACE || tile.kind == MachineTile.Kind.CRUSHER || tile.kind == MachineTile.Kind.COMPRESSOR || tile.kind == MachineTile.Kind.OIL_EXTRACTOR || tile.kind == MachineTile.Kind.DIESEL_REFINERY)) fontRenderer.drawString("Progress: " + tile.cook + " / " + MachineTile.FURNACE_TIME, 8, 58, 4210752);
- if(tile.kind==MachineTile.Kind.OIL_WELL){fontRenderer.drawString("Reserve: "+tile.oilReserve+" bottles",8,82,4210752);fontRenderer.drawString(MachineTileLogic.hasOilWellRig(tile)?"Rig: ready":"Rig: incomplete",8,94,4210752);}
+ if(tile.kind==MachineTile.Kind.OIL_WELL){fontRenderer.drawString(MachineTileLogic.hasOilWellRig(tile)?"Rig: ready":"Rig: incomplete",8,58,4210752);}
  }
  @Override protected void drawGuiContainerBackgroundLayer(float partialTicks, int mouseX, int mouseY) {
  mc.getTextureManager().bindTexture(TEXTURE);
