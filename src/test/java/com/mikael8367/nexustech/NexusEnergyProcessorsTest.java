@@ -17,7 +17,7 @@ public final class NexusEnergyProcessorsTest {
         if (expected != actual) throw new AssertionError(message + ": " + actual + " != " + expected);
     }
 
-    private static final class MutableStorage implements IEnergyStorage {
+    private static class MutableStorage implements IEnergyStorage {
         int energy, capacity; boolean receive = true, extract;
         MutableStorage(int capacity) { this.capacity = capacity; }
         public int receiveEnergy(int max, boolean simulate) {
@@ -102,7 +102,7 @@ public final class NexusEnergyProcessorsTest {
         EnergyProcessorLogic.tickInfuser(blocked);
         eq(0, blocked.energy, "blocked output only spends energy on item charge");
         eq(64, blocked.inventory.getStackInSlot(0).getCapability(CapabilityEnergy.ENERGY, null).getEnergyStored(), "full input remains when output is occupied");
-        eq(net.minecraft.init.Items.COAL, blocked.inventory.getStackInSlot(1).getItem(), "occupied output remains untouched");
+        check(net.minecraft.init.Items.COAL == blocked.inventory.getStackInSlot(1).getItem(), "occupied output remains untouched");
 
         MutableStorage target = new MutableStorage(10);
         eq(10, EnergyProcessorLogic.chargeItem(target, 50, 32), "partial final charge accepted");
