@@ -46,12 +46,16 @@ public final class MachineGui extends GuiContainer {
         } else if (MachineTileLogic.isFuelGenerator(tile.kind)) {
             drawTexturedModalRect(guiLeft + 55, guiTop + 16, 55, 16, 18, 18);
             drawTexturedModalRect(guiLeft + 115, guiTop + 34, 55, 16, 18, 18);
+            if (tile.kind == MachineTile.Kind.DIESEL_REFINERY)
+                drawTexturedModalRect(guiLeft + 79, guiTop + 52, 55, 16, 18, 18);
             drawTexturedModalRect(guiLeft + 79, guiTop + 34, 79, 34, 24, 17);
             int progress = Math.min(24, Math.max(0, tile.burnTotal == 0 ? 0 : (tile.burnTotal - tile.burn) * 24 / tile.burnTotal));
             if (progress > 0) drawTexturedModalRect(guiLeft + 79, guiTop + 34, 176, 14, progress, 16);
         } else if (tile.kind == MachineTile.Kind.FURNACE || tile.kind == MachineTile.Kind.CRUSHER || tile.kind == MachineTile.Kind.COMPRESSOR || tile.kind == MachineTile.Kind.OIL_EXTRACTOR || tile.kind == MachineTile.Kind.DIESEL_REFINERY || tile.kind == MachineTile.Kind.LAVA_GENERATOR) {
             drawTexturedModalRect(guiLeft + 55, guiTop + 16, 55, 16, 18, 18);
             drawTexturedModalRect(guiLeft + 115, guiTop + 34, 55, 16, 18, 18);
+            if (tile.kind == MachineTile.Kind.DIESEL_REFINERY)
+                drawTexturedModalRect(guiLeft + 79, guiTop + 52, 55, 16, 18, 18);
             drawTexturedModalRect(guiLeft + 79, guiTop + 34, 79, 34, 24, 17);
             int progress = tile.kind == MachineTile.Kind.LAVA_GENERATOR ? 0 : Math.min(24, Math.max(0, tile.cook) * 24 / MachineTile.FURNACE_TIME);
             if (progress > 0) drawTexturedModalRect(guiLeft + 79, guiTop + 34, 176, 14, progress, 16);
