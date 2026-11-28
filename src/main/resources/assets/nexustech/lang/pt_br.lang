@@ -50,3 +50,7 @@ gui.nexustech.bridge.pe_unavailable=indisponiveis
 gui.nexustech.bridge.notice1=Diagnostico e leitura somente.
 gui.nexustech.bridge.notice2=Conversao e transferencias indisponiveis.
 gui.nexustech.bridge.notice3=Adjacencia nao confirma conexao.
+tile.nexustech.wind_generator.name=Gerador Eólico
+tile.wind_generator.name=Gerador Eólico
+tile.nexustech.geothermal_generator.name=Gerador Geotérmico
+tile.geothermal_generator.name=Gerador Geotérmico
