@@ -26,8 +26,14 @@ public final class NexusSpecialGeneratorsTest {
             check(blockIds.add(block.getRegistryName().toString()), "duplicate block ID " + block.getRegistryName());
             check(((MachineTile) block.createTileEntity(null, block.getDefaultState())).kind == block.kind, "tile mapping " + block.getRegistryName());
         }
-        eq(27, blockIds.size(), "machine block registration count");
+        eq(34, blockIds.size(), "machine block registration count");
         check(ModRegistry.BLOCKS[26] == ModRegistry.STELLAR_COLLECTOR, "new block appended without reordering existing IDs");
+        check(ModRegistry.BLOCKS[27] == ModRegistry.KINETIC_GENERATOR && ModRegistry.BLOCKS[28] == ModRegistry.SINGULARITY_GENERATOR
+                && ModRegistry.BLOCKS[29] == ModRegistry.QUANTUM_GENERATOR && ModRegistry.BLOCKS[30] == ModRegistry.DARK_MATTER_GENERATOR,
+                "experimental generator IDs appended after all existing entries");
+        check(ModRegistry.BLOCKS[31] == ModRegistry.ENERGY_INFUSER && ModRegistry.BLOCKS[32] == ModRegistry.ENERGY_REGULATOR
+                && ModRegistry.BLOCKS[33] == ModRegistry.ENERGY_STABILIZER,
+                "energy processors appended after advanced generators");
         check(new ResourceLocation("nexustech", "stellar_collector").equals(ModRegistry.STELLAR_COLLECTOR.getRegistryName()), "stable stellar collector ID");
         String[] ids = { "creative_generator", "ender_generator", "xp_generator", "matter_generator", "antimatter_generator", "dimensional_generator", "biomass_generator", "fusion_reactor", "hydrogen_generator", "steam_turbine", "end_generator" };
         for (int i = 0; i < expected.length; i++) {
