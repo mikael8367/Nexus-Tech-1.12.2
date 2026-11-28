@@ -82,7 +82,13 @@ public final class NexusRenewableGeneratorsTest extends NexusEnergyTestSupport {
         world.tiles = new HashMap<>();
         world.states = new HashMap<>();
         world.unloaded = new HashSet<>();
-        unsafe.putObject(world, unsafe.objectFieldOffset(World.class.getField("provider")), new SkyProvider());
+        // Unsafe allocation bypasses SourceWorld's field initializers too.
+        world.openSky = true;
+        world.day = true;
+        SkyProvider provider = new SkyProvider();
+        // Unsafe allocation bypasses the World constructor; make the mock's dimension explicit.
+        provider.setSky(true);
+        unsafe.putObject(world, unsafe.objectFieldOffset(World.class.getField("provider")), provider);
         unsafe.putBoolean(world, unsafe.objectFieldOffset(World.class.getField("isRemote")), remote);
         return world;
     }
