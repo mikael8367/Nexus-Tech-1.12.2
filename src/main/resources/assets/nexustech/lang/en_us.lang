@@ -50,3 +50,7 @@ gui.nexustech.bridge.pe_unavailable=unavailable
 gui.nexustech.bridge.notice1=Diagnostics and reading only.
 gui.nexustech.bridge.notice2=Conversion and transfers unavailable.
 gui.nexustech.bridge.notice3=Adjacency does not prove connection.
+tile.nexustech.wind_generator.name=Wind Generator
+tile.wind_generator.name=Wind Generator
+tile.nexustech.geothermal_generator.name=Geothermal Generator
+tile.geothermal_generator.name=Geothermal Generator
