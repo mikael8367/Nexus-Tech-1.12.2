@@ -141,7 +141,7 @@ case WIND_GENERATOR: MachineTileLogic.tickWindGenerator(this);break;
 case GEOTHERMAL_GENERATOR: MachineTileLogic.tickGeothermalGenerator(this);break;
 case CREATIVE_GENERATOR: break;
 case DIMENSIONAL_GENERATOR: MachineTileLogic.tickDimensionalGenerator(this);break;
-case STELLAR_COLLECTOR: MachineTileLogic.tickStellarCollector(this,MachineTileLogic.hasStarlight(world,pos.up()));break;
+case STELLAR_COLLECTOR: StellarCollectorLogic.tickStellarCollector(this,StellarCollectorLogic.hasStarlight(world,pos.up()));break;
 case DIESEL_GENERATOR: case ENDER_GENERATOR: case XP_GENERATOR: case MATTER_GENERATOR: case ANTIMATTER_GENERATOR:
 case BIOMASS_GENERATOR: case FUSION_REACTOR: case HYDROGEN_GENERATOR: case STEAM_TURBINE: case END_GENERATOR:
 MachineTileLogic.tickFuelGenerator(this);break;
