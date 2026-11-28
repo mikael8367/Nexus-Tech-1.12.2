@@ -53,6 +53,7 @@ public final class MachineBlock extends Block {
             case LAVA_GENERATOR: return new MachineTile.LavaGenerator();
             case WIND_GENERATOR: return new MachineTile.WindGenerator();
             case GEOTHERMAL_GENERATOR: return new MachineTile.GeothermalGenerator();
+            case WIRELESS_TRANSMITTER: return new MachineTile.WirelessTransmitter();
             case CREATIVE_GENERATOR: return new SpecialMachineTileTypes.CreativeGenerator();
             case ENDER_GENERATOR: return new SpecialMachineTileTypes.EnderGenerator();
             case XP_GENERATOR: return new SpecialMachineTileTypes.XpGenerator();
