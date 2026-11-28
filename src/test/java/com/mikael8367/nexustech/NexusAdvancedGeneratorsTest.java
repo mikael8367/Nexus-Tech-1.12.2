@@ -54,7 +54,7 @@ public final class NexusAdvancedGeneratorsTest {
         eq(30, dark.energy, "dark matter emits FE");
 
         NexusRenewableGeneratorsTest.SourceWorld world = NexusRenewableGeneratorsTest.sourceWorld(false);
-        SpecialMachineTileTypes.KineticGenerator kinetic = new SpecialMachineTileTypes.KineticGenerator();
+        SpecialMachineTileTypes.KineticGenerator kinetic = new SpecialMachineTileTypes.KineticGenerator() { @Override public void markDirty() { } };
         world.put(new BlockPos(0, 64, 0), kinetic);
         MachineTileLogic.tickKineticGenerator(kinetic);
         eq(0, kinetic.energy, "no flow, no kinetic output");
