@@ -90,3 +90,12 @@ item.steam_cell.name=Steam Cell
 item.nexustech.matter_cell.name=Matter Cell
 item.nexustech.antimatter_cell.name=Antimatter Cell
 tile.nexustech.end_generator.name=End Generator
+
+tile.nexustech.novel_biofuel_generator.name=Biofuel Generator
+tile.nexustech.novel_kinetic_generator.name=Kinetic Generator
+tile.nexustech.novel_radioactive_generator.name=Radioactive Generator
+item.nexustech.bio_fuel.name=Biofuel Briquette
+item.nexustech.kinetic_crank.name=Kinetic Crank
+item.nexustech.radioactive_cell.name=Radioactive Cell
+gui.nexustech.novel.fuel=Fuel:
+gui.nexustech.novel.crank=Use the crank to generate energy.
