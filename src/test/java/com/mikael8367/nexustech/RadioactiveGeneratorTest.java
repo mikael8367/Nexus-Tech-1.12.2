@@ -38,6 +38,7 @@ public final class RadioactiveGeneratorTest {
 
     public static void main(String[] args) throws Exception {
         Bootstrap.register();
+        net.minecraft.tileentity.TileEntity.register("test:radioactivegenerator", SpecialMachineTileTypes.RadioactiveGenerator.class);
         MachineTile.Kind kind = MachineTile.Kind.RADIOACTIVE_GENERATOR;
         check(MachineTileLogic.isFuelGenerator(kind), "radioactive generator uses finite fuel path");
         check("nexustech:radioactive_fuel_cell".equals(NexusFuelItems.RADIOACTIVE_FUEL_CELL.getRegistryName().toString()), "fuel item is namespaced and registered");
