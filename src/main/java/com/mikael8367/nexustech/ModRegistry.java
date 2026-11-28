@@ -57,17 +57,17 @@ public final class ModRegistry {
         GameRegistry.registerTileEntity(MachineTile.LavaGenerator.class, id("lava_generator"));
         GameRegistry.registerTileEntity(MachineTile.WindGenerator.class, id("wind_generator"));
         GameRegistry.registerTileEntity(MachineTile.GeothermalGenerator.class, id("geothermal_generator"));
-        GameRegistry.registerTileEntity(MachineTile.CreativeGenerator.class, id("creative_generator"));
-        GameRegistry.registerTileEntity(MachineTile.EnderGenerator.class, id("ender_generator"));
-        GameRegistry.registerTileEntity(MachineTile.XpGenerator.class, id("xp_generator"));
-        GameRegistry.registerTileEntity(MachineTile.MatterGenerator.class, id("matter_generator"));
-        GameRegistry.registerTileEntity(MachineTile.AntimatterGenerator.class, id("antimatter_generator"));
-        GameRegistry.registerTileEntity(MachineTile.DimensionalGenerator.class, id("dimensional_generator"));
-        GameRegistry.registerTileEntity(MachineTile.BiomassGenerator.class, id("biomass_generator"));
-        GameRegistry.registerTileEntity(MachineTile.FusionReactor.class, id("fusion_reactor"));
-        GameRegistry.registerTileEntity(MachineTile.HydrogenGenerator.class, id("hydrogen_generator"));
-        GameRegistry.registerTileEntity(MachineTile.SteamTurbine.class, id("steam_turbine"));
-        GameRegistry.registerTileEntity(MachineTile.EndGenerator.class, id("end_generator"));
+        GameRegistry.registerTileEntity(SpecialMachineTileTypes.CreativeGenerator.class, id("creative_generator"));
+        GameRegistry.registerTileEntity(SpecialMachineTileTypes.EnderGenerator.class, id("ender_generator"));
+        GameRegistry.registerTileEntity(SpecialMachineTileTypes.XpGenerator.class, id("xp_generator"));
+        GameRegistry.registerTileEntity(SpecialMachineTileTypes.MatterGenerator.class, id("matter_generator"));
+        GameRegistry.registerTileEntity(SpecialMachineTileTypes.AntimatterGenerator.class, id("antimatter_generator"));
+        GameRegistry.registerTileEntity(SpecialMachineTileTypes.DimensionalGenerator.class, id("dimensional_generator"));
+        GameRegistry.registerTileEntity(SpecialMachineTileTypes.BiomassGenerator.class, id("biomass_generator"));
+        GameRegistry.registerTileEntity(SpecialMachineTileTypes.FusionReactor.class, id("fusion_reactor"));
+        GameRegistry.registerTileEntity(SpecialMachineTileTypes.HydrogenGenerator.class, id("hydrogen_generator"));
+        GameRegistry.registerTileEntity(SpecialMachineTileTypes.SteamTurbine.class, id("steam_turbine"));
+        GameRegistry.registerTileEntity(SpecialMachineTileTypes.EndGenerator.class, id("end_generator"));
     }
     private static ResourceLocation id(String path) { return new ResourceLocation(NexusTech.MODID, path); }
 }
