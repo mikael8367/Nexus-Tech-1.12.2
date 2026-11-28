@@ -90,3 +90,10 @@ item.steam_cell.name=Steam Cell
 item.nexustech.matter_cell.name=Matter Cell
 item.nexustech.antimatter_cell.name=Antimatter Cell
 tile.nexustech.end_generator.name=End Generator
+
+tile.nexustech.stellar_collector.name=Stellar Collector
+tile.nexustech.singularity_generator.name=Singularity Generator
+tile.nexustech.quantum_reactor.name=Quantum Reactor
+tile.nexustech.dimensional_reactor.name=Dimensional Reactor
+tile.nexustech.dark_matter_generator.name=Dark Matter Generator
+tile.nexustech.cosmic_reactor.name=Cosmic Reactor
