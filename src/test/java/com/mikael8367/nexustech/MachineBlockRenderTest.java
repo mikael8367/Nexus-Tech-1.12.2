@@ -52,7 +52,7 @@ public final class MachineBlockRenderTest {
             check(block.getBoundingBox(state, null, BlockPos.ORIGIN).equals(Block.FULL_BLOCK_AABB), label + " bounds preserved");
             check(block.getCreativeTabToDisplayOn() == NexusTech.CREATIVE_TAB, label + " creative tab");
         }
-        check(ModRegistry.BLOCKS.length == 9 && partialCount == 4, "expected block kinds");
-        Bootstrap.printToSYSOUT("PASS render flags, six sides, light, AO, bounds and creative tab for nine blocks");
+        check(ModRegistry.BLOCKS.length == 11 && partialCount == 4, "expected block kinds");
+        Bootstrap.printToSYSOUT("PASS render flags, six sides, light, AO, bounds and creative tab for eleven blocks");
     }
 }
