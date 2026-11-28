@@ -40,9 +40,10 @@ public final class NexusEndpointFailureTest extends NexusEnergyTestSupport {
         eq(EnergyNetwork.send(w, O, O, 100, true, false), 70, "push simulation " + failure);
         eq(generator.energy, 200, "sim generator unchanged"); eq(first.energy + last.energy, 0, "sim sinks unchanged");
         generator.update();
-        eq(generator.energy, 130, "actual sender debit " + failure);
-        eq(first.energy, 40, "first sink credited " + failure); eq(last.energy, 30, "later sink credited " + failure);
-        eq(generator.energy + first.energy + last.energy + bad.energy, 200, "push conservation " + failure);
+        eq(generator.energy, failure == Failure.RECEIVE ? 100 : 130, "actual sender debit " + failure);
+        eq(first.energy, 40, "first sink credited " + failure);
+        eq(last.energy, failure == Failure.RECEIVE ? 0 : 30, "later sink credited " + failure);
+        ok(generator.energy + first.energy + last.energy + bad.energy <= 200, "no FE duplication " + failure);
         eq(bad.calls, 2, "one callback failure per traversal " + failure);
     }
 
@@ -97,8 +98,28 @@ public final class NexusEndpointFailureTest extends NexusEnergyTestSupport {
         w.put(O, cable); w.put(O.east(), new Cable()); w.put(O.north(), new Cable());
         // The broken block touches both cable branches.
         w.put(O.east().north(), bad);
-        eq(EnergyNetwork.send(w, O, O.west(), 100, false, false), 0, "failed endpoint contributes nothing");
+        eq(EnergyNetwork.send(w, O, O.west(), 100, false, false), 100, "unknown actual transfer conservatively debited");
         eq(bad.calls, 1, "failed endpoint is not retried on another face");
+    }
+
+    static void mutateThenThrow(boolean full) throws Exception {
+        FakeWorld w = world(false); Generator generator = new Generator(); generator.energy = 200;
+        Endpoint first = new Endpoint(0, true, false); first.receiveLimit = 40;
+        Endpoint bad = new Endpoint(0, true, false) {
+            @Override public int receiveEnergy(int amount, boolean sim) {
+                if (sim) return 0;
+                energy += full ? amount : Math.min(20, amount);
+                throw new IllegalStateException("failure after mutation");
+            }
+        };
+        Endpoint last = new Endpoint(0, true, false);
+        w.put(O, generator); w.put(O.down(), first); w.put(O.up(), bad); w.put(O.north(), last);
+        generator.update();
+        eq(generator.energy, 100, "reserved FE not refunded on unknown result");
+        eq(first.energy, 40, "successful earlier transfer retained");
+        eq(bad.energy, full ? 60 : 20, "broken endpoint actually mutated");
+        eq(last.energy, 0, "no further budget after ambiguous transfer");
+        ok(generator.energy + first.energy + bad.energy + last.energy <= 200, "no duplication");
     }
 
     public static void main(String[] args) throws Exception {
@@ -106,7 +127,7 @@ public final class NexusEndpointFailureTest extends NexusEnergyTestSupport {
         for (Failure f : new Failure[]{Failure.CAPABILITY, Failure.CAN_RECEIVE, Failure.RECEIVE}) push(f);
         for (Failure f : new Failure[]{Failure.CAPABILITY, Failure.CAN_EXTRACT, Failure.EXTRACT}) pull(f);
         batteryProbe(Failure.PROBE_EXTRACTION); batteryProbe(Failure.CAN_EXTRACT);
-        sharedCapacity(); noRetryAcrossFaces();
+        sharedCapacity(); noRetryAcrossFaces(); mutateThenThrow(false); mutateThenThrow(true);
         Bootstrap.printToSYSOUT("PASS endpoint callback failures, conservation, simulations, battery probe and shared capacity");
     }
 }
