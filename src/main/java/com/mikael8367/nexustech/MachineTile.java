@@ -39,7 +39,7 @@ return slot == 0 ? inventory.insertItem(slot,stack,simulate): stack;
 boolean emptyGeneratorBucket = kind == Kind.GENERATOR && slot == 0
 && !inventory.getStackInSlot(0).isEmpty()
 && inventory.getStackInSlot(0).getItem()== Items.BUCKET;
-return(isOutputMachine()&& slot == 1)|| emptyGeneratorBucket
+return(isOutputMachine()&& (slot == 1 || (kind == Kind.DIESEL_REFINERY && slot == 2)))|| emptyGeneratorBucket
 ? inventory.extractItem(slot,amount,simulate): ItemStack.EMPTY;
 }
 };
@@ -76,7 +76,7 @@ public static class LavaGenerator extends MachineTile{public LavaGenerator(){sup
 public static class WindGenerator extends MachineTile{public WindGenerator(){super(Kind.WIND_GENERATOR,20000,0);}}
 public static class GeothermalGenerator extends MachineTile{public GeothermalGenerator(){super(Kind.GEOTHERMAL_GENERATOR,20000,0);}}
 public static class OilExtractor extends MachineTile{public OilExtractor(){super(Kind.OIL_EXTRACTOR,20000,2);}}
-public static class DieselRefinery extends MachineTile{public DieselRefinery(){super(Kind.DIESEL_REFINERY,20000,2);}}
+public static class DieselRefinery extends MachineTile{public DieselRefinery(){super(Kind.DIESEL_REFINERY,20000,3);}}
 public static class DieselGenerator extends MachineTile{public DieselGenerator(){super(Kind.DIESEL_GENERATOR,60000,2);}}
 public static class WirelessTransmitter extends MachineTile{public WirelessTransmitter(){super(Kind.WIRELESS_TRANSMITTER,20000,0);}}
 final net.minecraft.world.World logicWorld(){return world;}
