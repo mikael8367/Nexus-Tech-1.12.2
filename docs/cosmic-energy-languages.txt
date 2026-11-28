@@ -1,0 +1,28 @@
+# Entradas de idioma integradas aditivamente em assets/nexustech/lang/pt_br.lang e en_us.lang.
+# JSON e nomes de registro das máquinas permanecem isolados; traduções não substituem chaves existentes.
+
+[pt_br.lang]
+tile.nexustech.stellar_collector.name=Coletor Estelar
+tile.nexustech.singularity_generator.name=Gerador de Singularidade
+tile.nexustech.quantum_reactor.name=Reator Quântico
+tile.nexustech.dimensional_reactor.name=Reator Dimensional
+tile.nexustech.dark_matter_generator.name=Gerador de Matéria Escura
+tile.nexustech.cosmic_reactor.name=Reator Cósmico
+
+[en_us.lang]
+tile.nexustech.stellar_collector.name=Stellar Collector
+tile.nexustech.singularity_generator.name=Singularity Generator
+tile.nexustech.quantum_reactor.name=Quantum Reactor
+tile.nexustech.dimensional_reactor.name=Dimensional Reactor
+tile.nexustech.dark_matter_generator.name=Dark Matter Generator
+tile.nexustech.cosmic_reactor.name=Cosmic Reactor
+
+# Compatibilidade: a tela existente deriva o título do Kind legado do tile;
+# conferir/ajustar estes títulos no ponto de integração caso precise de título exclusivo:
+# tile.nexustech.matter_generator.name (Singularity)
+# tile.nexustech.fusion_reactor.name (Quantum)
+# tile.nexustech.end_generator.name (Dimensional)
+# tile.nexustech.antimatter_generator.name (Dark Matter)
+# tile.nexustech.steam_turbine.name (Cosmic)
+# Os itens de combustível são células NexusTech já existentes e craftáveis;
+# não há alterações em NexusFuelItems.java nem nos arquivos de idiomas existentes.
