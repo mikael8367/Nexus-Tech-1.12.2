@@ -126,7 +126,18 @@ final class EnergyNetwork {
                         // Inspect every face because input and output may be sided.
                         // Conservatively let such endpoints pull, rather than push to them.
                         if (batterySource && exposesExtraction(tile)) continue;
-                        int accepted = receiver.receiveEnergy(amount - moved, simulate);
+                        int accepted;
+                        try {
+                            accepted = receiver.receiveEnergy(amount - moved, simulate);
+                        } catch (RuntimeException error) {
+                            endpoints.add(next);
+                            logEndpointFailure(next, error);
+                            // The endpoint may have accepted FE before throwing, so an
+                            // actual transfer cannot safely refund any of this offer.
+                            // Simulation has no real budget to debit.
+                            if (!simulate) return amount;
+                            continue;
+                        }
                         accepted = Math.max(0, Math.min(amount - moved, accepted));
                         if (accepted > 0) { moved += accepted; endpoints.add(next); }
                     } catch (RuntimeException error) {
