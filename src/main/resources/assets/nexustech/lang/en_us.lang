@@ -18,7 +18,6 @@ tile.electric_compressor.name=Electric Compressor
 tile.nexustech.lava_generator.name=Lava Generator
 tile.lava_generator.name=Lava Generator
 
-
 tile.nexustech.storage_bridge.name=Nexus Diagnostic Cable
 gui.nexustech.bridge.title=ProjectE / SSN Bridge
 gui.nexustech.bridge.player=Player:
@@ -101,3 +100,6 @@ item.nexustech.crude_oil_bottle.name=Crude Oil Bottle
 item.crude_oil_bottle.name=Crude Oil Bottle
 item.nexustech.diesel_bottle.name=Diesel Bottle
 item.diesel_bottle.name=Diesel Bottle
+
+tile.nexustech.oil_well.name=Oil Well
+tile.oil_well.name=Oil Well
