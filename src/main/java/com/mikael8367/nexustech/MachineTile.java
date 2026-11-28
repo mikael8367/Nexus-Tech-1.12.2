@@ -18,8 +18,8 @@ import net.minecraftforge.items.ItemStackHandler;
 import net.minecraftforge.items.IItemHandler;
 
 public abstract class MachineTile extends TileEntity implements ITickable {
-    // Append new kinds so existing enum ordinals remain stable for any saved data.
-    public enum Kind { CABLE, SOLAR, GENERATOR, TURBINE, BATTERY, FURNACE, CRUSHER, COMPRESSOR, LAVA_GENERATOR, WIND_GENERATOR, GEOTHERMAL_GENERATOR }
+    // Preserve saved enum IDs.
+    public enum Kind { CABLE, SOLAR, GENERATOR, TURBINE, BATTERY, FURNACE, CRUSHER, COMPRESSOR, LAVA_GENERATOR, WIND_GENERATOR, GEOTHERMAL_GENERATOR, CREATIVE_GENERATOR, ENDER_GENERATOR, XP_GENERATOR, MATTER_GENERATOR, ANTIMATTER_GENERATOR, DIMENSIONAL_GENERATOR, BIOMASS_GENERATOR, FUSION_REACTOR, HYDROGEN_GENERATOR, STEAM_TURBINE, END_GENERATOR }
     public static final int FURNACE_TIME = 200, FURNACE_COST = 20;
     public static final int LAVA_BURN_TIME = 1000, LAVA_FE_PER_TICK = 40;
     public final Kind kind;
@@ -39,8 +39,7 @@ public abstract class MachineTile extends TileEntity implements ITickable {
             return slot == 0 ? inventory.insertItem(slot, stack, simulate) : stack;
         }
         @Override public ItemStack extractItem(int slot, int amount, boolean simulate) {
-            // A lava bucket used as furnace fuel leaves its empty bucket in slot 0.
-            // Permit its removal without letting automation steal unburnt fuel.
+            // Keep the empty bucket.
             boolean emptyGeneratorBucket = kind == Kind.GENERATOR && slot == 0
                     && !inventory.getStackInSlot(0).isEmpty()
                     && inventory.getStackInSlot(0).getItem() == Items.BUCKET;
@@ -60,6 +59,7 @@ public abstract class MachineTile extends TileEntity implements ITickable {
                 if (kind == Kind.FURNACE) return slot == 0 && !FurnaceRecipes.instance().getSmeltingResult(stack).isEmpty();
                 if (kind == Kind.CRUSHER || kind == Kind.COMPRESSOR) return slot == 0 && !MachineTileLogic.processResult(kind, stack).isEmpty();
                 if (kind == Kind.LAVA_GENERATOR) return slot == 0 && !stack.isEmpty() && stack.getItem() == Items.LAVA_BUCKET;
+                if (MachineTileLogic.isFuelGenerator(kind)) return slot == 0 && MachineTileLogic.fuelDuration(kind, stack) > 0;
                 return false;
             }
             @Override public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
@@ -84,7 +84,7 @@ public abstract class MachineTile extends TileEntity implements ITickable {
     final net.minecraft.world.World logicWorld() { return world; }
     final net.minecraft.util.math.BlockPos logicPos() { return pos; }
 
-    private boolean isOutputMachine() { return kind == Kind.FURNACE || kind == Kind.CRUSHER || kind == Kind.COMPRESSOR || kind == Kind.LAVA_GENERATOR; }
+    private boolean isOutputMachine() { return inventory.getSlots() > 1; }
 
     @Override public boolean hasCapability(Capability<?> capability, @Nullable EnumFacing facing) {
         return capability == CapabilityEnergy.ENERGY || (capability == CapabilityItemHandler.ITEM_HANDLER_CAPABILITY && inventory.getSlots() > 0) || super.hasCapability(capability, facing);
@@ -99,35 +99,36 @@ public abstract class MachineTile extends TileEntity implements ITickable {
         Storage(EnumFacing side) { this.side = side; }
         @Override public int receiveEnergy(int maxReceive, boolean simulate) {
             if (maxReceive <= 0 || world == null || world.isRemote || !world.isBlockLoaded(pos) || energyTransfer || !canReceive()) return 0;
-            // A cable cannot safely identify an unsided caller to exclude it from the network.
+            // A side identifies the caller.
             if (kind == Kind.CABLE) return side == null ? 0
                     : EnergyNetwork.send(world, pos, pos.offset(side), maxReceive, simulate, false);
+            if (kind == Kind.CREATIVE_GENERATOR) return 0;
             int n = Math.min(Math.min(maxReceive, 1000), capacity - energy);
             if (!simulate && n > 0) { energy += n; markDirty(); }
             return n;
         }
         @Override public int extractEnergy(int maxExtract, boolean simulate) {
             if (maxExtract <= 0 || world == null || world.isRemote || !world.isBlockLoaded(pos) || energyTransfer || !canExtract()) return 0;
-            // Without a side the requesting block cannot be identified safely.
+            // A side is required.
             if (kind == Kind.CABLE) return side == null ? 0
                     : EnergyNetwork.pull(world, pos, pos.offset(side), maxExtract, simulate, true);
+            if (kind == Kind.CREATIVE_GENERATOR) return Math.min(maxExtract, 1000);
             int n = Math.min(Math.min(maxExtract, 1000), energy);
             if (!simulate && n > 0) { energy -= n; markDirty(); }
             return n;
         }
-        // Cables have no buffer. Report an instantaneous, sided estimate so peers
-        // that check stored/free energy before calling transfer can use the network.
-        // These are simulations, not a promise: endpoints may change before a transfer.
+        // Cables expose a sided estimate; endpoints can change before transfer.
         @Override public int getEnergyStored() {
-            return kind == Kind.CABLE ? extractEnergy(Integer.MAX_VALUE, true) : energy;
+            return kind == Kind.CABLE ? extractEnergy(Integer.MAX_VALUE, true) : kind == Kind.CREATIVE_GENERATOR ? 1000 : energy;
         }
         @Override public int getMaxEnergyStored() {
+            if (kind == Kind.CREATIVE_GENERATOR) return 1000;
             if (kind != Kind.CABLE) return capacity;
             int available = getEnergyStored();
             int free = receiveEnergy(Integer.MAX_VALUE - available, true);
             return available + free;
         }
-        @Override public boolean canExtract() { return (kind == Kind.CABLE && side != null) || kind == Kind.BATTERY || kind == Kind.SOLAR || kind == Kind.GENERATOR || kind == Kind.TURBINE || kind == Kind.LAVA_GENERATOR || kind == Kind.WIND_GENERATOR || kind == Kind.GEOTHERMAL_GENERATOR; }
+        @Override public boolean canExtract() { return (kind == Kind.CABLE && side != null) || kind == Kind.BATTERY || kind == Kind.SOLAR || kind == Kind.GENERATOR || kind == Kind.TURBINE || kind == Kind.LAVA_GENERATOR || kind == Kind.WIND_GENERATOR || kind == Kind.GEOTHERMAL_GENERATOR || kind == Kind.CREATIVE_GENERATOR || MachineTileLogic.isFuelGenerator(kind) || kind == Kind.DIMENSIONAL_GENERATOR; }
         @Override public boolean canReceive() { return (kind == Kind.CABLE && side != null) || kind == Kind.BATTERY || kind == Kind.FURNACE || kind == Kind.CRUSHER || kind == Kind.COMPRESSOR; }
     }
     @Override public void update() {
@@ -143,6 +144,11 @@ public abstract class MachineTile extends TileEntity implements ITickable {
             case LAVA_GENERATOR: MachineTileLogic.tickLavaGenerator(this); break;
             case WIND_GENERATOR: MachineTileLogic.tickWindGenerator(this); break;
             case GEOTHERMAL_GENERATOR: MachineTileLogic.tickGeothermalGenerator(this); break;
+            case CREATIVE_GENERATOR: break;
+            case DIMENSIONAL_GENERATOR: MachineTileLogic.tickDimensionalGenerator(this); break;
+            case ENDER_GENERATOR: case XP_GENERATOR: case MATTER_GENERATOR: case ANTIMATTER_GENERATOR:
+            case BIOMASS_GENERATOR: case FUSION_REACTOR: case HYDROGEN_GENERATOR: case STEAM_TURBINE: case END_GENERATOR:
+                MachineTileLogic.tickFuelGenerator(this); break;
             default: break;
         }
         if (kind == Kind.BATTERY || kind == Kind.FURNACE || kind == Kind.CRUSHER || kind == Kind.COMPRESSOR) {
@@ -155,11 +161,13 @@ public abstract class MachineTile extends TileEntity implements ITickable {
                 } finally { energyTransfer = false; }
             }
         }
-        if (kind == Kind.SOLAR || kind == Kind.TURBINE || kind == Kind.GENERATOR || kind == Kind.BATTERY || kind == Kind.LAVA_GENERATOR || kind == Kind.WIND_GENERATOR || kind == Kind.GEOTHERMAL_GENERATOR) {
+        if (kind == Kind.CREATIVE_GENERATOR) {
+            EnergyNetwork.send(world, pos, pos, 100, false, false);
+        }
+        if (kind == Kind.SOLAR || kind == Kind.TURBINE || kind == Kind.GENERATOR || kind == Kind.BATTERY || kind == Kind.LAVA_GENERATOR || kind == Kind.WIND_GENERATOR || kind == Kind.GEOTHERMAL_GENERATOR || MachineTileLogic.isFuelGenerator(kind) || kind == Kind.DIMENSIONAL_GENERATOR) {
             int available = Math.min(energy, kind == Kind.BATTERY ? 128 : 100);
             if (available > 0) {
-                // Reserve before callbacks; no callback can use the same FE twice
-                // or fill the reserved space before the unused portion is returned.
+                // Reserve before callbacks to prevent double-spend.
                 energyTransfer = true;
                 energy -= available;
                 markDirty();
@@ -187,7 +195,7 @@ public abstract class MachineTile extends TileEntity implements ITickable {
         burn = Math.max(0, nbt.getInteger("Burn")); burnTotal = Math.max(0, nbt.getInteger("BurnTotal"));
         cook = Math.max(0, Math.min(FURNACE_TIME - 1, nbt.getInteger("Cook")));
         if (nbt.hasKey("Inventory", 10)) {
-            // Never let saved data resize the fixed-size machine inventory.
+            // Preserve fixed inventory size.
             NBTTagCompound savedInventory = nbt.getCompoundTag("Inventory").copy();
             savedInventory.setInteger("Size", inventory.getSlots());
             inventory.deserializeNBT(savedInventory);

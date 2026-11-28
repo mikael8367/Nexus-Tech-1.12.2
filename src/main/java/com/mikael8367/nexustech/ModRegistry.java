@@ -23,7 +23,18 @@ public final class ModRegistry {
     public static final MachineBlock LAVA_GENERATOR = new MachineBlock("lava_generator", MachineTile.Kind.LAVA_GENERATOR);
     public static final MachineBlock WIND_GENERATOR = new MachineBlock("wind_generator", MachineTile.Kind.WIND_GENERATOR);
     public static final MachineBlock GEOTHERMAL_GENERATOR = new MachineBlock("geothermal_generator", MachineTile.Kind.GEOTHERMAL_GENERATOR);
-    public static final MachineBlock[] BLOCKS = { CABLE, SOLAR, GENERATOR, TURBINE, BATTERY, FURNACE, CRUSHER, COMPRESSOR, LAVA_GENERATOR, WIND_GENERATOR, GEOTHERMAL_GENERATOR };
+    public static final MachineBlock CREATIVE_GENERATOR = new MachineBlock("creative_generator", MachineTile.Kind.CREATIVE_GENERATOR);
+    public static final MachineBlock ENDER_GENERATOR = new MachineBlock("ender_generator", MachineTile.Kind.ENDER_GENERATOR);
+    public static final MachineBlock XP_GENERATOR = new MachineBlock("xp_generator", MachineTile.Kind.XP_GENERATOR);
+    public static final MachineBlock MATTER_GENERATOR = new MachineBlock("matter_generator", MachineTile.Kind.MATTER_GENERATOR);
+    public static final MachineBlock ANTIMATTER_GENERATOR = new MachineBlock("antimatter_generator", MachineTile.Kind.ANTIMATTER_GENERATOR);
+    public static final MachineBlock DIMENSIONAL_GENERATOR = new MachineBlock("dimensional_generator", MachineTile.Kind.DIMENSIONAL_GENERATOR);
+    public static final MachineBlock BIOMASS_GENERATOR = new MachineBlock("biomass_generator", MachineTile.Kind.BIOMASS_GENERATOR);
+    public static final MachineBlock FUSION_REACTOR = new MachineBlock("fusion_reactor", MachineTile.Kind.FUSION_REACTOR);
+    public static final MachineBlock HYDROGEN_GENERATOR = new MachineBlock("hydrogen_generator", MachineTile.Kind.HYDROGEN_GENERATOR);
+    public static final MachineBlock STEAM_TURBINE = new MachineBlock("steam_turbine", MachineTile.Kind.STEAM_TURBINE);
+    public static final MachineBlock END_GENERATOR = new MachineBlock("end_generator", MachineTile.Kind.END_GENERATOR);
+    public static final MachineBlock[] BLOCKS = { CABLE, SOLAR, GENERATOR, TURBINE, BATTERY, FURNACE, CRUSHER, COMPRESSOR, LAVA_GENERATOR, WIND_GENERATOR, GEOTHERMAL_GENERATOR, CREATIVE_GENERATOR, ENDER_GENERATOR, XP_GENERATOR, MATTER_GENERATOR, ANTIMATTER_GENERATOR, DIMENSIONAL_GENERATOR, BIOMASS_GENERATOR, FUSION_REACTOR, HYDROGEN_GENERATOR, STEAM_TURBINE, END_GENERATOR };
     private ModRegistry() { }
     @SubscribeEvent public static void blocks(RegistryEvent.Register<Block> event) {
         for (Block block : BLOCKS) event.getRegistry().register(block);
@@ -46,6 +57,17 @@ public final class ModRegistry {
         GameRegistry.registerTileEntity(MachineTile.LavaGenerator.class, id("lava_generator"));
         GameRegistry.registerTileEntity(MachineTile.WindGenerator.class, id("wind_generator"));
         GameRegistry.registerTileEntity(MachineTile.GeothermalGenerator.class, id("geothermal_generator"));
+        GameRegistry.registerTileEntity(SpecialMachineTileTypes.CreativeGenerator.class, id("creative_generator"));
+        GameRegistry.registerTileEntity(SpecialMachineTileTypes.EnderGenerator.class, id("ender_generator"));
+        GameRegistry.registerTileEntity(SpecialMachineTileTypes.XpGenerator.class, id("xp_generator"));
+        GameRegistry.registerTileEntity(SpecialMachineTileTypes.MatterGenerator.class, id("matter_generator"));
+        GameRegistry.registerTileEntity(SpecialMachineTileTypes.AntimatterGenerator.class, id("antimatter_generator"));
+        GameRegistry.registerTileEntity(SpecialMachineTileTypes.DimensionalGenerator.class, id("dimensional_generator"));
+        GameRegistry.registerTileEntity(SpecialMachineTileTypes.BiomassGenerator.class, id("biomass_generator"));
+        GameRegistry.registerTileEntity(SpecialMachineTileTypes.FusionReactor.class, id("fusion_reactor"));
+        GameRegistry.registerTileEntity(SpecialMachineTileTypes.HydrogenGenerator.class, id("hydrogen_generator"));
+        GameRegistry.registerTileEntity(SpecialMachineTileTypes.SteamTurbine.class, id("steam_turbine"));
+        GameRegistry.registerTileEntity(SpecialMachineTileTypes.EndGenerator.class, id("end_generator"));
     }
     private static ResourceLocation id(String path) { return new ResourceLocation(NexusTech.MODID, path); }
 }

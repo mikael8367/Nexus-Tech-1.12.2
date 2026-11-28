@@ -14,13 +14,13 @@ public final class MachineContainer extends Container {
     private final int[] last = { Integer.MIN_VALUE, Integer.MIN_VALUE, Integer.MIN_VALUE, Integer.MIN_VALUE };
     public MachineContainer(InventoryPlayer player, MachineTile tile) {
         this.tile = tile;
-        if (tile.kind == MachineTile.Kind.GENERATOR) addSlotToContainer(new MachineSlot(tile, 0, 80, 35));
-        if (tile.kind == MachineTile.Kind.FURNACE || tile.kind == MachineTile.Kind.CRUSHER || tile.kind == MachineTile.Kind.COMPRESSOR || tile.kind == MachineTile.Kind.LAVA_GENERATOR) {
-            addSlotToContainer(new MachineSlot(tile, 0, 56, 17));
-            addSlotToContainer(new MachineSlot(tile, 1, 116, 35) {
-                @Override public boolean isItemValid(ItemStack stack) { return false; }
-            });
+        if (tile.inventory.getSlots() > 0) {
+            if (tile.kind == MachineTile.Kind.GENERATOR) addSlotToContainer(new MachineSlot(tile, 0, 80, 35));
+            else addSlotToContainer(new MachineSlot(tile, 0, 56, 17));
         }
+        if (tile.inventory.getSlots() > 1) addSlotToContainer(new MachineSlot(tile, 1, 116, 35) {
+            @Override public boolean isItemValid(ItemStack stack) { return false; }
+        });
         machineSlots = tile.inventory.getSlots();
         for (int row = 0; row < 3; row++) for (int col = 0; col < 9; col++) addSlotToContainer(new Slot(player, col + row * 9 + 9, 8 + col * 18, 84 + row * 18));
         for (int col = 0; col < 9; col++) addSlotToContainer(new Slot(player, col, 8 + col * 18, 142));
