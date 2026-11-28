@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "RGR",
+    "GBG",
+    "RIR"
+  ],
+  "key": {
+    "R": { "item": "minecraft:redstone" },
+    "G": { "item": "minecraft:glowstone_dust" },
+    "B": { "item": "minecraft:glass_bottle" },
+    "I": { "item": "minecraft:iron_ingot" }
+  },
+  "result": { "item": "nexustech:radioactive_fuel_cell" }
+}
