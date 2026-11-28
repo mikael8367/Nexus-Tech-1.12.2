@@ -16,7 +16,7 @@ import net.minecraftforge.items.CapabilityItemHandler;
 import net.minecraftforge.items.ItemStackHandler;
 import net.minecraftforge.items.IItemHandler;
 public abstract class MachineTile extends TileEntity implements ITickable{
-public enum Kind{CABLE,SOLAR,GENERATOR,TURBINE,BATTERY,FURNACE,CRUSHER,COMPRESSOR,LAVA_GENERATOR,WIND_GENERATOR,GEOTHERMAL_GENERATOR,CREATIVE_GENERATOR,ENDER_GENERATOR,XP_GENERATOR,MATTER_GENERATOR,ANTIMATTER_GENERATOR,DIMENSIONAL_GENERATOR,BIOMASS_GENERATOR,FUSION_REACTOR,HYDROGEN_GENERATOR,STEAM_TURBINE,END_GENERATOR,WIRELESS_TRANSMITTER}
+public enum Kind{CABLE,SOLAR,GENERATOR,TURBINE,BATTERY,FURNACE,CRUSHER,COMPRESSOR,LAVA_GENERATOR,WIND_GENERATOR,GEOTHERMAL_GENERATOR,OIL_EXTRACTOR,DIESEL_REFINERY,DIESEL_GENERATOR,CREATIVE_GENERATOR,ENDER_GENERATOR,XP_GENERATOR,MATTER_GENERATOR,ANTIMATTER_GENERATOR,DIMENSIONAL_GENERATOR,BIOMASS_GENERATOR,FUSION_REACTOR,HYDROGEN_GENERATOR,STEAM_TURBINE,END_GENERATOR,WIRELESS_TRANSMITTER}
 public static final int FURNACE_TIME = 200,FURNACE_COST = 20;
 public static final int LAVA_BURN_TIME = 1000,LAVA_FE_PER_TICK = 40;
 public final Kind kind;
@@ -52,7 +52,7 @@ inventory = new ItemStackHandler(slots){
 @Override public boolean isItemValid(int slot,ItemStack stack){
 if(kind == Kind.GENERATOR)return slot == 0 && TileEntityFurnace.getItemBurnTime(stack)> 0;
 if(kind == Kind.FURNACE)return slot == 0 && !FurnaceRecipes.instance().getSmeltingResult(stack).isEmpty();
-if(kind == Kind.CRUSHER || kind == Kind.COMPRESSOR)return slot == 0 && !MachineTileLogic.processResult(kind,stack).isEmpty();
+if(kind == Kind.CRUSHER || kind == Kind.COMPRESSOR || kind == Kind.OIL_EXTRACTOR || kind == Kind.DIESEL_REFINERY)return slot == 0 && !MachineTileLogic.processResult(kind,stack).isEmpty();
 if(kind == Kind.LAVA_GENERATOR)return slot == 0 && !stack.isEmpty()&& stack.getItem()== Items.LAVA_BUCKET;
 if(MachineTileLogic.isFuelGenerator(kind))return slot == 0 && MachineTileLogic.fuelDuration(kind,stack)> 0;
 return false;
@@ -75,6 +75,9 @@ public static class Compressor extends MachineTile{public Compressor(){super(Kin
 public static class LavaGenerator extends MachineTile{public LavaGenerator(){super(Kind.LAVA_GENERATOR,20000,2);}}
 public static class WindGenerator extends MachineTile{public WindGenerator(){super(Kind.WIND_GENERATOR,20000,0);}}
 public static class GeothermalGenerator extends MachineTile{public GeothermalGenerator(){super(Kind.GEOTHERMAL_GENERATOR,20000,0);}}
+public static class OilExtractor extends MachineTile{public OilExtractor(){super(Kind.OIL_EXTRACTOR,20000,2);}}
+public static class DieselRefinery extends MachineTile{public DieselRefinery(){super(Kind.DIESEL_REFINERY,20000,2);}}
+public static class DieselGenerator extends MachineTile{public DieselGenerator(){super(Kind.DIESEL_GENERATOR,60000,2);}}
 public static class WirelessTransmitter extends MachineTile{public WirelessTransmitter(){super(Kind.WIRELESS_TRANSMITTER,20000,0);}}
 final net.minecraft.world.World logicWorld(){return world;}
 final net.minecraft.util.math.BlockPos logicPos(){return pos;}
@@ -119,7 +122,7 @@ int free = receiveEnergy(Integer.MAX_VALUE - available,true);
 return available + free;
 }
 @Override public boolean canExtract(){return(kind == Kind.CABLE && side != null)|| kind == Kind.BATTERY || kind == Kind.SOLAR || kind == Kind.GENERATOR || kind == Kind.TURBINE || kind == Kind.LAVA_GENERATOR || kind == Kind.WIND_GENERATOR || kind == Kind.GEOTHERMAL_GENERATOR || kind == Kind.CREATIVE_GENERATOR || MachineTileLogic.isFuelGenerator(kind)|| kind == Kind.DIMENSIONAL_GENERATOR || kind == Kind.WIRELESS_TRANSMITTER;}
-@Override public boolean canReceive(){return(kind == Kind.CABLE && side != null)|| kind == Kind.BATTERY || kind == Kind.FURNACE || kind == Kind.CRUSHER || kind == Kind.COMPRESSOR || kind == Kind.WIRELESS_TRANSMITTER;}
+@Override public boolean canReceive(){return(kind == Kind.CABLE && side != null)|| kind == Kind.BATTERY || kind == Kind.FURNACE || kind == Kind.CRUSHER || kind == Kind.COMPRESSOR || kind == Kind.OIL_EXTRACTOR || kind == Kind.DIESEL_REFINERY || kind == Kind.WIRELESS_TRANSMITTER;}
 }
 @Override public void update(){
 if(world == null || world.isRemote || !world.isBlockLoaded(pos)|| energyTransfer)return;
@@ -130,18 +133,18 @@ break;
 case TURBINE: if(MachineTileLogic.flowingWater(this))MachineTileLogic.generate(this,30);break;
 case GENERATOR: MachineTileLogic.tickGenerator(this);break;
 case FURNACE: MachineTileLogic.tickFurnace(this);break;
-case CRUSHER: case COMPRESSOR: MachineTileLogic.tickProcessor(this);break;
+case CRUSHER: case COMPRESSOR: case OIL_EXTRACTOR: case DIESEL_REFINERY: MachineTileLogic.tickProcessor(this);break;
 case LAVA_GENERATOR: MachineTileLogic.tickLavaGenerator(this);break;
 case WIND_GENERATOR: MachineTileLogic.tickWindGenerator(this);break;
 case GEOTHERMAL_GENERATOR: MachineTileLogic.tickGeothermalGenerator(this);break;
 case CREATIVE_GENERATOR: break;
 case DIMENSIONAL_GENERATOR: MachineTileLogic.tickDimensionalGenerator(this);break;
-case ENDER_GENERATOR: case XP_GENERATOR: case MATTER_GENERATOR: case ANTIMATTER_GENERATOR:
+case DIESEL_GENERATOR: case ENDER_GENERATOR: case XP_GENERATOR: case MATTER_GENERATOR: case ANTIMATTER_GENERATOR:
 case BIOMASS_GENERATOR: case FUSION_REACTOR: case HYDROGEN_GENERATOR: case STEAM_TURBINE: case END_GENERATOR:
 MachineTileLogic.tickFuelGenerator(this);break;
 default: break;
 }
-if(kind == Kind.BATTERY || kind == Kind.FURNACE || kind == Kind.CRUSHER || kind == Kind.COMPRESSOR){
+if(kind == Kind.BATTERY || kind == Kind.FURNACE || kind == Kind.CRUSHER || kind == Kind.COMPRESSOR || kind == Kind.OIL_EXTRACTOR || kind == Kind.DIESEL_REFINERY){
 int request = Math.min(capacity - energy,kind == Kind.BATTERY ? 128 : 100);
 if(request > 0){
 energyTransfer = true;
