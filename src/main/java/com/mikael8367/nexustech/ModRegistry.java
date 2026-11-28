@@ -38,7 +38,8 @@ public final class ModRegistry {
     public static final MachineBlock STEAM_TURBINE = new MachineBlock("steam_turbine", MachineTile.Kind.STEAM_TURBINE);
     public static final MachineBlock END_GENERATOR = new MachineBlock("end_generator", MachineTile.Kind.END_GENERATOR);
     public static final MachineBlock WIRELESS_TRANSMITTER = new MachineBlock("wireless_transmitter", MachineTile.Kind.WIRELESS_TRANSMITTER);
-    public static final MachineBlock[] BLOCKS = { CABLE, SOLAR, GENERATOR, TURBINE, BATTERY, FURNACE, CRUSHER, COMPRESSOR, LAVA_GENERATOR, WIND_GENERATOR, GEOTHERMAL_GENERATOR, CREATIVE_GENERATOR, ENDER_GENERATOR, XP_GENERATOR, MATTER_GENERATOR, ANTIMATTER_GENERATOR, DIMENSIONAL_GENERATOR, BIOMASS_GENERATOR, FUSION_REACTOR, HYDROGEN_GENERATOR, STEAM_TURBINE, END_GENERATOR, WIRELESS_TRANSMITTER, OIL_EXTRACTOR, DIESEL_REFINERY, DIESEL_GENERATOR };
+    public static final MachineBlock STELLAR_COLLECTOR = new MachineBlock("stellar_collector", MachineTile.Kind.STELLAR_COLLECTOR);
+    public static final MachineBlock[] BLOCKS = { CABLE, SOLAR, GENERATOR, TURBINE, BATTERY, FURNACE, CRUSHER, COMPRESSOR, LAVA_GENERATOR, WIND_GENERATOR, GEOTHERMAL_GENERATOR, CREATIVE_GENERATOR, ENDER_GENERATOR, XP_GENERATOR, MATTER_GENERATOR, ANTIMATTER_GENERATOR, DIMENSIONAL_GENERATOR, BIOMASS_GENERATOR, FUSION_REACTOR, HYDROGEN_GENERATOR, STEAM_TURBINE, END_GENERATOR, WIRELESS_TRANSMITTER, OIL_EXTRACTOR, DIESEL_REFINERY, DIESEL_GENERATOR, STELLAR_COLLECTOR };
     private ModRegistry() { }
     @SubscribeEvent public static void blocks(RegistryEvent.Register<Block> event) {
         for (Block block : BLOCKS) event.getRegistry().register(block);
@@ -77,6 +78,7 @@ public final class ModRegistry {
         GameRegistry.registerTileEntity(SpecialMachineTileTypes.HydrogenGenerator.class, id("hydrogen_generator"));
         GameRegistry.registerTileEntity(SpecialMachineTileTypes.SteamTurbine.class, id("steam_turbine"));
         GameRegistry.registerTileEntity(SpecialMachineTileTypes.EndGenerator.class, id("end_generator"));
+        GameRegistry.registerTileEntity(SpecialMachineTileTypes.StellarCollector.class, id("stellar_collector"));
     }
     private static ResourceLocation id(String path) { return new ResourceLocation(NexusTech.MODID, path); }
 }
