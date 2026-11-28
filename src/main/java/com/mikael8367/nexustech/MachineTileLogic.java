@@ -79,10 +79,9 @@ final class MachineTileLogic {
             if (input.getItem() == net.minecraft.item.Item.getItemFromBlock(Blocks.GRAVEL) && input.getMetadata() == 0) return new ItemStack(Blocks.SAND);
             if (input.getItem() == net.minecraft.item.Item.getItemFromBlock(Blocks.IRON_ORE) && input.getMetadata() == 0) return new ItemStack(Items.IRON_INGOT, 2);
             if (input.getItem() == net.minecraft.item.Item.getItemFromBlock(Blocks.GOLD_ORE) && input.getMetadata() == 0) return new ItemStack(Items.GOLD_INGOT, 2);
-        } else if (kind == Kind.OIL_EXTRACTOR) {
-            if (input.getItem() == Items.WHEAT_SEEDS || input.getItem() == Items.MELON_SEEDS || input.getItem() == Items.PUMPKIN_SEEDS || input.getItem() == Items.BEETROOT_SEEDS || input.getItem() == Items.WHEAT || input.getItem() == Items.CARROT || input.getItem() == Items.POTATO || input.getItem() == Items.BEETROOT || input.getItem() == Items.REEDS) return new ItemStack(DieselItems.CRUDE_OIL_BOTTLE);
         } else if (kind == Kind.DIESEL_REFINERY) {
-            if (input.getItem() == DieselItems.CRUDE_OIL_BOTTLE) return new ItemStack(DieselItems.DIESEL_BOTTLE);
+            // Preserve the original crude-oil bottle recipe; the liquid bucket path is validated below.
+            if (input.getItem() == DieselItems.CRUDE_OIL_BOTTLE || isPetroleumBucket(input)) return new ItemStack(DieselItems.DIESEL_BOTTLE);
         } else if (kind == Kind.COMPRESSOR) {
             if (input.getItem() == Items.COAL && input.getMetadata() == 0) return new ItemStack(Blocks.COAL_BLOCK);
             if (input.getItem() == Items.IRON_INGOT) return new ItemStack(Blocks.IRON_BLOCK);
@@ -94,16 +93,25 @@ final class MachineTileLogic {
     static int processInputCount(MachineTile tile, ItemStack input) {
         return tile.kind == Kind.COMPRESSOR ? (input.getItem() == Items.CLAY_BALL ? 4 : 9) : 1;
     }
-    static boolean outputFits(MachineTile tile, ItemStack result) {
-        if (result.isEmpty()) return false;
-        ItemStack out = tile.inventory.getStackInSlot(1);
-        if (out.isEmpty()) return result.getCount() <= Math.min(result.getMaxStackSize(), tile.inventory.getSlotLimit(1));
+    static boolean outputFits(MachineTile tile, ItemStack result) { return outputFitsSlot(tile, 1, result); }
+    private static boolean outputFitsSlot(MachineTile tile, int slot, ItemStack result) {
+        if (result.isEmpty() || slot >= tile.inventory.getSlots()) return false;
+        ItemStack out = tile.inventory.getStackInSlot(slot);
+        if (out.isEmpty()) return result.getCount() <= Math.min(result.getMaxStackSize(), tile.inventory.getSlotLimit(slot));
         return ItemStack.areItemsEqual(out, result) && ItemStack.areItemStackTagsEqual(out, result)
-                && out.getCount() + result.getCount() <= Math.min(out.getMaxStackSize(), tile.inventory.getSlotLimit(1));
+                && out.getCount() + result.getCount() <= Math.min(out.getMaxStackSize(), tile.inventory.getSlotLimit(slot));
     }
-    static void addOutput(MachineTile tile, ItemStack result) {
-        ItemStack out = tile.inventory.getStackInSlot(1);
-        if (out.isEmpty()) tile.inventory.setStackInSlot(1, result.copy()); else out.grow(result.getCount());
+    private static void addOutput(MachineTile tile, int slot, ItemStack result) {
+        ItemStack out = tile.inventory.getStackInSlot(slot);
+        if (out.isEmpty()) tile.inventory.setStackInSlot(slot, result.copy()); else out.grow(result.getCount());
+    }
+    static void addOutput(MachineTile tile, ItemStack result) { addOutput(tile, 1, result); }
+
+    static boolean isPetroleumBucket(ItemStack stack) {
+        if (stack == null || stack.isEmpty() || !NexusPetroleum.isBucket(stack)) return false;
+        FluidStack contained = net.minecraftforge.fluids.FluidUtil.getFluidContained(stack);
+        return contained != null && contained.getFluid() == NexusPetroleum.PETROLEUM
+                && contained.amount >= net.minecraftforge.fluids.Fluid.BUCKET_VOLUME;
     }
     static void tickProcessor(MachineTile tile) {
         ItemStack input = tile.inventory.getStackInSlot(0);
@@ -113,7 +121,9 @@ final class MachineTileLogic {
             tile.cook = 0; tile.markDirty();
         }
         ItemStack result = processResult(tile.kind, input);
-        if (result.isEmpty() || input.getCount() < processInputCount(tile, input) || !outputFits(tile, result)) {
+        boolean returnEmptyBucket = tile.kind == Kind.DIESEL_REFINERY && isPetroleumBucket(input);
+        if (result.isEmpty() || input.getCount() < processInputCount(tile, input) || !outputFits(tile, result)
+                || (returnEmptyBucket && !outputFitsSlot(tile, 2, new ItemStack(Items.BUCKET)))) {
             if (tile.cook != 0) { tile.cook = 0; tile.markDirty(); }
             return;
         }
@@ -121,6 +131,7 @@ final class MachineTileLogic {
         tile.energy -= FURNACE_COST; tile.cook++;
         if (tile.cook >= FURNACE_TIME) {
             addOutput(tile, result);
+            if (returnEmptyBucket) addOutput(tile, 2, new ItemStack(Items.BUCKET));
             input.shrink(processInputCount(tile, input));
             tile.cook = 0;
         }
