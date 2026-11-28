@@ -137,7 +137,8 @@ def standaloneSuites = []
 fileTree('src/test/java').matching { include '**/*Test.java' }.files.sort().each { source ->
     if (source.getText('UTF-8') =~ /public\s+static\s+void\s+main\s*\(/) {
         def rel = file('src/test/java').toPath().relativize(source.toPath()).toString()
-        def className = rel.substring(0, rel.length() - 5).replace(File.separatorChar, '.' as char)
+        def packageMatcher = source.getText('UTF-8') =~ /(?m)^\s*package\s+([\w.]+)\s*;/
+        def className = (packageMatcher.find() ? packageMatcher.group(1) + '.' : '') + source.name.substring(0, source.name.length() - 5)
         def suite = tasks.create(name: 'standalone_' + className.replace('.', '_'), type: JavaExec) {
             group = 'verification'
             dependsOn testClasses
