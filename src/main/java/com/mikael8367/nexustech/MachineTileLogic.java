@@ -122,6 +122,20 @@ final class MachineTileLogic {
         }
         tile.markDirty();
     }
+    /** Wind generation is independent of time and weather, but requires loaded sky access above Y=63. */
+    static void tickWindGenerator(MachineTile tile) {
+        if (tile.logicPos().getY() < 64 || !tile.logicWorld().provider.hasSkyLight()) return;
+        BlockPos skyPos = tile.logicPos().up();
+        if (!tile.logicWorld().isBlockLoaded(skyPos) || !tile.logicWorld().canSeeSky(skyPos)) return;
+        generate(tile, 16);
+    }
+    /** Geothermal generation uses an unconsumed vanilla source-lava block directly below. */
+    static void tickGeothermalGenerator(MachineTile tile) {
+        BlockPos lavaPos = tile.logicPos().down();
+        if (!tile.logicWorld().isBlockLoaded(lavaPos)) return;
+        IBlockState state = tile.logicWorld().getBlockState(lavaPos);
+        if (state.getBlock() == Blocks.LAVA && state.getValue(BlockLiquid.LEVEL) == 0) generate(tile, 24);
+    }
     static void tickLavaGenerator(MachineTile tile) {
         if (tile.capacity - tile.energy < LAVA_FE_PER_TICK) return;
         if (tile.burn <= 0) {
