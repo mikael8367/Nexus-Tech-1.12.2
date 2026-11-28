@@ -1,0 +1,9 @@
+# Máquinas de processamento de energia (Forge 1.12.2)
+
+IDs novos e append-only: `energy_infuser`, `energy_regulator` e `energy_stabilizer`. Os blocos têm receitas, blockstates, modelos de item/bloco e traduções PT-BR/EN. Os modelos reutilizam as texturas da bateria existente; não há conversão entre RF/EU/IC2 nem dependências opcionais.
+
+- **Infusor Energético**: recebe FE normal do Forge em buffer finito de 10.000 FE (capacidade e persistência via tile existente). Aceita no slot de entrada somente item com `CapabilityEnergy.ENERGY` que aceite carga; injeta até 32 FE/tick, simulando antes e debitando apenas a quantidade realmente confirmada. O item só vai ao slot de saída quando cheio; se a saída estiver ocupada, permanece no slot de entrada sem ser descartado. Sem item compatível, não consome FE.
+- **Regulador de Energia**: buffer finito de 20.000 FE e quotas independentes de entrada e saída de 128 FE por tick (renovadas no tick do servidor); não multiplica nem converte energia.
+- **Estabilizador de Energia**: buffer finito de 20.000 FE; pode receber FE, puxa no máximo 128 FE/tick da rede conectada e tenta exportar até 64 FE/tick; entradas externas pela capability não estão sujeitas a uma quota total por tick. O buffer retém excedentes; só debita o que a rede confirma aceitar. É unidirecional pela saída automática e não cria energia.
+
+**Limitações**: dependem das capacidades padrão Forge Energy. Um item com implementação de capability que viole o contrato Forge (por exemplo, altere energia durante `simulate` ou retorne números incompatíveis com a carga real) não pode ser tornado transacionalmente seguro por um consumidor genérico; esses casos são tratados sem exceção derrubar o servidor, mas o fornecedor defeituoso pode ainda quebrar a contabilidade. Os modelos atuais usam arte da bateria como placeholder visual. Nenhum teste de cliente/jogo foi executado nesta sandbox.
