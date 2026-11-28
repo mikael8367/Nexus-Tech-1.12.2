@@ -101,3 +101,5 @@ item.nexustech.crude_oil_bottle.name=Crude Oil Bottle
 item.crude_oil_bottle.name=Crude Oil Bottle
 item.nexustech.diesel_bottle.name=Diesel Bottle
 item.diesel_bottle.name=Diesel Bottle
+fluid.nexustech_petroleum=Petroleum
+tile.nexustech.nexustech_petroleum.name=Petroleum
