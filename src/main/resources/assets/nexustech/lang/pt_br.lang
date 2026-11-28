@@ -90,3 +90,14 @@ item.steam_cell.name=Célula de Vapor
 item.nexustech.matter_cell.name=Célula de Matéria
 item.nexustech.antimatter_cell.name=Célula de Antimatéria
 tile.nexustech.end_generator.name=Gerador do End
+
+tile.nexustech.oil_extractor.name=Extrator de Óleo
+tile.oil_extractor.name=Extrator de Óleo
+tile.nexustech.diesel_refinery.name=Refinaria de Diesel
+tile.diesel_refinery.name=Refinaria de Diesel
+tile.nexustech.diesel_generator.name=Gerador a Diesel
+tile.diesel_generator.name=Gerador a Diesel
+item.nexustech.crude_oil_bottle.name=Garrafa de Óleo Bruto
+item.crude_oil_bottle.name=Garrafa de Óleo Bruto
+item.nexustech.diesel_bottle.name=Garrafa de Diesel
+item.diesel_bottle.name=Garrafa de Diesel
