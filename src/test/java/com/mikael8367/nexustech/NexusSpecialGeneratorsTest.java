@@ -26,7 +26,7 @@ public final class NexusSpecialGeneratorsTest {
             check(blockIds.add(block.getRegistryName().toString()), "duplicate block ID " + block.getRegistryName());
             check(((MachineTile) block.createTileEntity(null, block.getDefaultState())).kind == block.kind, "tile mapping " + block.getRegistryName());
         }
-        eq(23, blockIds.size(), "machine block registration count");
+        eq(26, blockIds.size(), "machine block registration count");
         String[] ids = { "creative_generator", "ender_generator", "xp_generator", "matter_generator", "antimatter_generator", "dimensional_generator", "biomass_generator", "fusion_reactor", "hydrogen_generator", "steam_turbine", "end_generator" };
         for (int i = 0; i < expected.length; i++) {
             check(ModRegistry.BLOCKS[11 + i].kind == expected[i], "append-only kind order " + ids[i]);
