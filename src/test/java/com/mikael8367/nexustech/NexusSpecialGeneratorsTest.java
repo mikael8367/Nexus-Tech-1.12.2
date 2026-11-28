@@ -53,7 +53,7 @@ public final class NexusSpecialGeneratorsTest {
         check(NexusFuelItems.MATTER_CELL.getContainerItem(new ItemStack(NexusFuelItems.MATTER_CELL)).getItem() == Items.GLASS_BOTTLE, "matter cell leaves bottle");
         check(NexusFuelItems.ANTIMATTER_CELL.getContainerItem(new ItemStack(NexusFuelItems.ANTIMATTER_CELL)).getItem() == Items.GLASS_BOTTLE, "antimatter cell leaves bottle");
 
-        MachineTile.XpGenerator xp = new MachineTile.XpGenerator();
+        SpecialMachineTileTypes.XpGenerator xp = new SpecialMachineTileTypes.XpGenerator();
         xp.inventory.setStackInSlot(0, new ItemStack(Items.EXPERIENCE_BOTTLE));
         check(xp.inventory.isItemValid(0, new ItemStack(Items.EXPERIENCE_BOTTLE)), "XP accepts Bottle o' Enchanting");
         check(!xp.inventory.isItemValid(0, new ItemStack(Items.GLASS_BOTTLE)), "XP rejects empty bottle");
@@ -63,15 +63,15 @@ public final class NexusSpecialGeneratorsTest {
         check(xp.inventory.getStackInSlot(0).isEmpty(), "XP bottle consumed");
         check(xp.inventory.getStackInSlot(1).getItem() == Items.GLASS_BOTTLE, "XP bottle returns empty glass bottle");
 
-        MachineTile.MatterGenerator matter = new MachineTile.MatterGenerator();
+        SpecialMachineTileTypes.MatterGenerator matter = new SpecialMachineTileTypes.MatterGenerator();
         matter.inventory.setStackInSlot(0, new ItemStack(NexusFuelItems.MATTER_CELL));
         MachineTileLogic.tickFuelGenerator(matter);
         eq(20, matter.energy, "matter FE output");
         eq(1, matter.inventory.getStackInSlot(1).getCount(), "matter container returned once");
-        MachineTile.EndGenerator end = new MachineTile.EndGenerator();
+        SpecialMachineTileTypes.EndGenerator end = new SpecialMachineTileTypes.EndGenerator();
         end.inventory.setStackInSlot(0, new ItemStack(Items.DRAGON_BREATH));
         check(!end.inventory.isItemValid(0, new ItemStack(Items.ENDER_PEARL)), "End generator rejects pearl: distinct from Ender generator");
-        MachineTile.CreativeGenerator creative = new MachineTile.CreativeGenerator();
+        SpecialMachineTileTypes.CreativeGenerator creative = new SpecialMachineTileTypes.CreativeGenerator();
         eq(0, creative.capacity, "creative generator has no finite buffer");
         check(!MachineTileLogic.isFuelGenerator(MachineTile.Kind.CREATIVE_GENERATOR), "creative source is not fuel-based");
         check(!MachineTileLogic.isFuelGenerator(MachineTile.Kind.DIMENSIONAL_GENERATOR), "dimensional source is passive");
