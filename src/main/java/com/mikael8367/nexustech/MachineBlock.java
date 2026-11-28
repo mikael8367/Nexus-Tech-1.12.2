@@ -68,6 +68,7 @@ public final class MachineBlock extends Block {
             case HYDROGEN_GENERATOR: return new SpecialMachineTileTypes.HydrogenGenerator();
             case STEAM_TURBINE: return new SpecialMachineTileTypes.SteamTurbine();
             case END_GENERATOR: return new SpecialMachineTileTypes.EndGenerator();
+            case STELLAR_COLLECTOR: return new SpecialMachineTileTypes.StellarCollector();
             default: throw new IllegalStateException();
         }
     }
