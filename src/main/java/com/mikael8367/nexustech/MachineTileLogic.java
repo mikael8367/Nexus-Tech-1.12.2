@@ -186,7 +186,7 @@ final class MachineTileLogic {
     }
 
     private static ItemStack fuelContainer(Kind kind, ItemStack input) {
-        if (kind == Kind.XP_GENERATOR || kind == Kind.DIESEL_GENERATOR) return new ItemStack(Items.GLASS_BOTTLE);
+        if (kind == Kind.XP_GENERATOR) return new ItemStack(Items.GLASS_BOTTLE);
         return input.getItem().getContainerItem(input);
     }
 
