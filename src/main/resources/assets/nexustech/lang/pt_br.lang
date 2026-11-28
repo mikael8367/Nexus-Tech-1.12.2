@@ -101,3 +101,5 @@ item.nexustech.crude_oil_bottle.name=Garrafa de Óleo Bruto
 item.crude_oil_bottle.name=Garrafa de Óleo Bruto
 item.nexustech.diesel_bottle.name=Garrafa de Diesel
 item.diesel_bottle.name=Garrafa de Diesel
+tile.nexustech.oil_well.structure=Estrutura: 4 pilares de barras de ferro e topo de bloco de ferro
+tile.nexustech.oil_well.no_deposit=Sem petróleo de origem abaixo
