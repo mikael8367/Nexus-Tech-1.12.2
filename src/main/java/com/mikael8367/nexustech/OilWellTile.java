@@ -24,7 +24,7 @@ public final class OilWellTile extends MachineTile implements ITickable {
         @Override protected void onContentsChanged() { if (world != null && !world.isRemote) markDirty(); }
     };
 
-    public OilWellTile() { super(Kind.OIL_EXTRACTOR, 20000, 0); }
+    public OilWellTile() { super(Kind.OIL_EXTRACTOR, 20000, 2); }
 
     @Override public void update() {
         super.update();
@@ -70,7 +70,7 @@ public final class OilWellTile extends MachineTile implements ITickable {
 
     /** Fill vanilla/Forge universal buckets from this well without losing fluid if the inventory is full. */
     public boolean tryFillBucket(EntityPlayer player, EnumHand hand) {
-        if (world == null || world.isRemote || !world.isBlockLoaded(pos) || !hasDerrick()) return false;
+        if (world == null || world.isRemote || !world.isBlockLoaded(pos)) return false;
         ItemStack held = player.getHeldItem(hand);
         if (held.isEmpty() || petroleum.getFluidAmount() < 1000) return false;
         FluidActionResult result = FluidUtil.tryFillContainer(held, petroleum, 1000, player, true);
