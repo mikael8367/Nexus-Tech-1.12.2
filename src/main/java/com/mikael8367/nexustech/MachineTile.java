@@ -172,7 +172,7 @@ MachineTileLogic.tickFuelGenerator(this);break;
 default: break;
 }
 if(kind == Kind.BATTERY || kind == Kind.FURNACE || kind == Kind.CRUSHER || kind == Kind.COMPRESSOR || kind == Kind.OIL_EXTRACTOR || kind == Kind.DIESEL_REFINERY || kind == Kind.ENERGY_INFUSER || kind == Kind.ENERGY_STABILIZER){
-int request = Math.min(capacity - energy,kind == Kind.BATTERY ? 128 : (kind == Kind.ENERGY_INFUSER ? 64 : 128));
+int request = Math.min(capacity - energy,kind == Kind.BATTERY ? 128 : (kind == Kind.ENERGY_INFUSER ? 64 : (kind == Kind.ENERGY_STABILIZER ? 128 : 100)));
 if(request > 0){
 energyTransfer = true;
 try{
