@@ -53,6 +53,17 @@ public final class MachineBlock extends Block {
             case LAVA_GENERATOR: return new MachineTile.LavaGenerator();
             case WIND_GENERATOR: return new MachineTile.WindGenerator();
             case GEOTHERMAL_GENERATOR: return new MachineTile.GeothermalGenerator();
+            case CREATIVE_GENERATOR: return new MachineTile.CreativeGenerator();
+            case ENDER_GENERATOR: return new MachineTile.EnderGenerator();
+            case XP_GENERATOR: return new MachineTile.XpGenerator();
+            case MATTER_GENERATOR: return new MachineTile.MatterGenerator();
+            case ANTIMATTER_GENERATOR: return new MachineTile.AntimatterGenerator();
+            case DIMENSIONAL_GENERATOR: return new MachineTile.DimensionalGenerator();
+            case BIOMASS_GENERATOR: return new MachineTile.BiomassGenerator();
+            case FUSION_REACTOR: return new MachineTile.FusionReactor();
+            case HYDROGEN_GENERATOR: return new MachineTile.HydrogenGenerator();
+            case STEAM_TURBINE: return new MachineTile.SteamTurbine();
+            case END_GENERATOR: return new MachineTile.EndGenerator();
             default: throw new IllegalStateException();
         }
     }
