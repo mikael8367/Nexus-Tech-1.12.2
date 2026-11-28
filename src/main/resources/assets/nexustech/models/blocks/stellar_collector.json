@@ -1,6 +1,6 @@
 {
   "parent": "block/cube_all",
   "textures": {
-    "all": "minecraft:sea_lantern"
+    "all": "minecraft:blocks/sea_lantern"
   }
 }
