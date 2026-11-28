@@ -24,9 +24,9 @@ public final class NovaSmallTest {
   byte[] raw;try(InputStream in=NovaSmallTest.class.getResourceAsStream("/assets/nexustech/structures/nova_anexo_5x2x5_3c17a590.schematic.b64")){ByteArrayOutputStream b=new ByteArrayOutputStream();int c;while((c=in.read())!=-1)b.write(c);raw=Base64.getMimeDecoder().decode(b.toByteArray());}
   NBTTagCompound res=CompressedStreamTools.readCompressed(new ByteArrayInputStream(raw));
   if(args.length>1) throw new IllegalArgumentException("expected at most one original schematic path");
-  NBTTagCompound orig=res;
+  final NBTTagCompound orig;
   if(args.length==1){try(InputStream in=new FileInputStream(args[0])){orig=CompressedStreamTools.readCompressed(in);} ok(orig.equals(res));}
-  else System.out.println("SKIP original-file comparison (no external source path supplied)");
+  else {orig=res; System.out.println("SKIP original-file comparison (no external source path supplied)");}
   byte[] blocks=orig.getByteArray("Blocks"), data=orig.getByteArray("Data");byte[] add=orig.hasKey("AddBlocks",7)?orig.getByteArray("AddBlocks"):new byte[25];
   List<NovaSchematic.Cell> cells=s.snapshot();ok(cells.size()==50);
   NovaPlacement.Plan p=NovaPlacement.plan(s,-16,254,-16,-1,-1,256);ok(p.entries().size()==50);
