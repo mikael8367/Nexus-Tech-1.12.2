@@ -34,7 +34,8 @@ public final class ModRegistry {
     public static final MachineBlock HYDROGEN_GENERATOR = new MachineBlock("hydrogen_generator", MachineTile.Kind.HYDROGEN_GENERATOR);
     public static final MachineBlock STEAM_TURBINE = new MachineBlock("steam_turbine", MachineTile.Kind.STEAM_TURBINE);
     public static final MachineBlock END_GENERATOR = new MachineBlock("end_generator", MachineTile.Kind.END_GENERATOR);
-    public static final MachineBlock[] BLOCKS = { CABLE, SOLAR, GENERATOR, TURBINE, BATTERY, FURNACE, CRUSHER, COMPRESSOR, LAVA_GENERATOR, WIND_GENERATOR, GEOTHERMAL_GENERATOR, CREATIVE_GENERATOR, ENDER_GENERATOR, XP_GENERATOR, MATTER_GENERATOR, ANTIMATTER_GENERATOR, DIMENSIONAL_GENERATOR, BIOMASS_GENERATOR, FUSION_REACTOR, HYDROGEN_GENERATOR, STEAM_TURBINE, END_GENERATOR };
+    public static final MachineBlock WIRELESS_TRANSMITTER = new MachineBlock("wireless_transmitter", MachineTile.Kind.WIRELESS_TRANSMITTER);
+    public static final MachineBlock[] BLOCKS = { CABLE, SOLAR, GENERATOR, TURBINE, BATTERY, FURNACE, CRUSHER, COMPRESSOR, LAVA_GENERATOR, WIND_GENERATOR, GEOTHERMAL_GENERATOR, CREATIVE_GENERATOR, ENDER_GENERATOR, XP_GENERATOR, MATTER_GENERATOR, ANTIMATTER_GENERATOR, DIMENSIONAL_GENERATOR, BIOMASS_GENERATOR, FUSION_REACTOR, HYDROGEN_GENERATOR, STEAM_TURBINE, END_GENERATOR, WIRELESS_TRANSMITTER };
     private ModRegistry() { }
     @SubscribeEvent public static void blocks(RegistryEvent.Register<Block> event) {
         for (Block block : BLOCKS) event.getRegistry().register(block);
@@ -57,6 +58,7 @@ public final class ModRegistry {
         GameRegistry.registerTileEntity(MachineTile.LavaGenerator.class, id("lava_generator"));
         GameRegistry.registerTileEntity(MachineTile.WindGenerator.class, id("wind_generator"));
         GameRegistry.registerTileEntity(MachineTile.GeothermalGenerator.class, id("geothermal_generator"));
+        GameRegistry.registerTileEntity(MachineTile.WirelessTransmitter.class, id("wireless_transmitter"));
         GameRegistry.registerTileEntity(SpecialMachineTileTypes.CreativeGenerator.class, id("creative_generator"));
         GameRegistry.registerTileEntity(SpecialMachineTileTypes.EnderGenerator.class, id("ender_generator"));
         GameRegistry.registerTileEntity(SpecialMachineTileTypes.XpGenerator.class, id("xp_generator"));
