@@ -138,6 +138,25 @@ final class MachineTileLogic {
         }
         tile.markDirty();
     }
+    /** A kinetic rotor harvests adjacent flowing-water faces; sources and unloaded neighbors never count. */
+    static int flowingWaterFaces(MachineTile tile) {
+        int faces = 0;
+        for (EnumFacing face : EnumFacing.VALUES) {
+            BlockPos p = tile.logicPos().offset(face);
+            if (!tile.logicWorld().isBlockLoaded(p)) continue;
+            IBlockState state = tile.logicWorld().getBlockState(p);
+            if ((state.getBlock() == Blocks.WATER || state.getBlock() == Blocks.FLOWING_WATER)
+                    && state.getValue(BlockLiquid.LEVEL) > 0) faces++;
+        }
+        return faces;
+    }
+
+    /** Output is proportional to visible flowing-water contacts and capped at 48 FE/t. */
+    static void tickKineticGenerator(MachineTile tile) {
+        int faces = flowingWaterFaces(tile);
+        generate(tile, Math.min(48, faces * 12));
+    }
+
     /** Wind generation is independent of time and weather, but requires loaded sky access above Y=63. */
     static void tickWindGenerator(MachineTile tile) {
         if (tile.logicPos().getY() < 64 || !tile.logicWorld().provider.hasSkyLight()) return;
@@ -155,7 +174,8 @@ final class MachineTileLogic {
     static boolean isFuelGenerator(Kind kind) {
         return kind == Kind.DIESEL_GENERATOR || kind == Kind.ENDER_GENERATOR || kind == Kind.XP_GENERATOR || kind == Kind.MATTER_GENERATOR
                 || kind == Kind.ANTIMATTER_GENERATOR || kind == Kind.BIOMASS_GENERATOR || kind == Kind.FUSION_REACTOR
-                || kind == Kind.HYDROGEN_GENERATOR || kind == Kind.STEAM_TURBINE || kind == Kind.END_GENERATOR;
+                || kind == Kind.HYDROGEN_GENERATOR || kind == Kind.STEAM_TURBINE || kind == Kind.END_GENERATOR
+                || kind == Kind.SINGULARITY_GENERATOR || kind == Kind.QUANTUM_GENERATOR || kind == Kind.DARK_MATTER_GENERATOR;
     }
 
     /** Duration is measured in server ticks and only accepts the explicitly supported real items. */
@@ -177,6 +197,9 @@ final class MachineTileLogic {
             case HYDROGEN_GENERATOR: return item == NexusFuelItems.HYDROGEN_CELL ? 100 : 0;
             case STEAM_TURBINE: return item == NexusFuelItems.STEAM_CELL ? 100 : 0;
             case END_GENERATOR: return item == Items.DRAGON_BREATH ? 150 : 0;
+            case SINGULARITY_GENERATOR: return item == Items.NETHER_STAR ? 500 : 0;
+            case QUANTUM_GENERATOR: return item == Items.DIAMOND ? 200 : 0;
+            case DARK_MATTER_GENERATOR: return item == Items.GHAST_TEAR ? 200 : 0;
             default: return 0;
         }
     }
@@ -193,6 +216,9 @@ final class MachineTileLogic {
             case HYDROGEN_GENERATOR: return 35;
             case STEAM_TURBINE: return 60;
             case END_GENERATOR: return 80;
+            case SINGULARITY_GENERATOR: return 80;
+            case QUANTUM_GENERATOR: return 16;
+            case DARK_MATTER_GENERATOR: return 30;
             default: return 0;
         }
     }
