@@ -30,14 +30,14 @@ public final class NovelGeneratorsClient {
     private static void register(Item item) {
         ModelLoader.setCustomModelResourceLocation(item, 0, new ModelResourceLocation(item.getRegistryName(), "inventory"));
     }
-    public static Object createGui(EntityPlayer player, NovelGenerators.GeneratorTile tile) {
+    public static Object createGui(EntityPlayer player, NovelGeneratorsTile.GeneratorTile tile) {
         return new GeneratorGui(player, tile);
     }
     private static final class GeneratorGui extends GuiContainer {
         private static final ResourceLocation TEXTURE = new ResourceLocation("textures/gui/container/furnace.png");
-        private final NovelGenerators.GeneratorTile tile;
-        GeneratorGui(EntityPlayer player, NovelGenerators.GeneratorTile tile) {
-            super(new NovelGenerators.NovelContainer(player.inventory, tile));
+        private final NovelGeneratorsTile.GeneratorTile tile;
+        GeneratorGui(EntityPlayer player, NovelGeneratorsTile.GeneratorTile tile) {
+            super(new NovelGeneratorsContainer(player.inventory, tile));
             this.tile = tile; xSize = 176; ySize = 166;
         }
         @Override protected void drawGuiContainerForegroundLayer(int mouseX, int mouseY) {
