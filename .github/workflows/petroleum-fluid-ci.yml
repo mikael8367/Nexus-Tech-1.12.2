@@ -1,0 +1,24 @@
+name: Petroleum Fluid Forge 1.12.2
+
+on:
+  push:
+    branches:
+      - isolated/petroleum-fluid-20261128
+  pull_request:
+    branches:
+      - isolated/petroleum-fluid-20261128
+  workflow_dispatch:
+
+jobs:
+  compile-and-check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Java 8
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '8'
+      - name: Compile and run project checks
+        run: bash gradlew --no-daemon check

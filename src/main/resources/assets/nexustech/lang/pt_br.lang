@@ -101,3 +101,5 @@ item.nexustech.crude_oil_bottle.name=Garrafa de Óleo Bruto
 item.crude_oil_bottle.name=Garrafa de Óleo Bruto
 item.nexustech.diesel_bottle.name=Garrafa de Diesel
 item.diesel_bottle.name=Garrafa de Diesel
+fluid.nexustech_petroleum=Petróleo
+tile.nexustech.nexustech_petroleum.name=Petróleo
