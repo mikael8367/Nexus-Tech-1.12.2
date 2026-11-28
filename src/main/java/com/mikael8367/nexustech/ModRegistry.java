@@ -43,6 +43,7 @@ public final class ModRegistry {
     @SubscribeEvent public static void blocks(RegistryEvent.Register<Block> event) {
         for (Block block : BLOCKS) event.getRegistry().register(block);
         event.getRegistry().register(BRIDGE);
+        event.getRegistry().register(NexusPetroleum.FLUID_BLOCK);
     }
     @SubscribeEvent public static void items(RegistryEvent.Register<Item> event) {
         for (Block block : BLOCKS) event.getRegistry().register(new ItemBlock(block).setRegistryName(block.getRegistryName()));
