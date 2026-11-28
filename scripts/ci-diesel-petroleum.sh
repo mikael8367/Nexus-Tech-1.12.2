@@ -3,6 +3,8 @@
 set -u
 mkdir -p build/ci-results
 
+# The repository tracks gradlew without the executable bit; restore it on the runner.
+chmod +x ./gradlew
 ./gradlew check build > build/ci-results/gradle.log 2>&1
 gradle_status=$?
 cat build/ci-results/gradle.log
