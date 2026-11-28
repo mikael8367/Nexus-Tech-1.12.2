@@ -61,7 +61,7 @@ public final class ModRegistry {
         GameRegistry.registerTileEntity(MachineTile.LavaGenerator.class, id("lava_generator"));
         GameRegistry.registerTileEntity(MachineTile.WindGenerator.class, id("wind_generator"));
         GameRegistry.registerTileEntity(MachineTile.GeothermalGenerator.class, id("geothermal_generator"));
-        GameRegistry.registerTileEntity(MachineTile.OilExtractor.class, id("oil_extractor"));
+        GameRegistry.registerTileEntity(OilWellTile.class, id("oil_extractor"));
         GameRegistry.registerTileEntity(MachineTile.DieselRefinery.class, id("diesel_refinery"));
         GameRegistry.registerTileEntity(MachineTile.DieselGenerator.class, id("diesel_generator"));
         GameRegistry.registerTileEntity(MachineTile.WirelessTransmitter.class, id("wireless_transmitter"));
