@@ -20,6 +20,8 @@ public final class ModRegistry {
     public static final MachineBlock FURNACE = new MachineBlock("electric_furnace", MachineTile.Kind.FURNACE);
     public static final MachineBlock CRUSHER = new MachineBlock("electric_crusher", MachineTile.Kind.CRUSHER);
     public static final MachineBlock COMPRESSOR = new MachineBlock("electric_compressor", MachineTile.Kind.COMPRESSOR);
+    public static final MachineBlock ENERGY_INFUSER = new MachineBlock("energy_infuser", MachineTile.Kind.ENERGY_INFUSER);
+    public static final MachineBlock ENERGY_COMPRESSOR = new MachineBlock("energy_compressor", MachineTile.Kind.ENERGY_COMPRESSOR);
     public static final MachineBlock LAVA_GENERATOR = new MachineBlock("lava_generator", MachineTile.Kind.LAVA_GENERATOR);
     public static final MachineBlock WIND_GENERATOR = new MachineBlock("wind_generator", MachineTile.Kind.WIND_GENERATOR);
     public static final MachineBlock GEOTHERMAL_GENERATOR = new MachineBlock("geothermal_generator", MachineTile.Kind.GEOTHERMAL_GENERATOR);
@@ -35,7 +37,7 @@ public final class ModRegistry {
     public static final MachineBlock STEAM_TURBINE = new MachineBlock("steam_turbine", MachineTile.Kind.STEAM_TURBINE);
     public static final MachineBlock END_GENERATOR = new MachineBlock("end_generator", MachineTile.Kind.END_GENERATOR);
     public static final MachineBlock WIRELESS_TRANSMITTER = new MachineBlock("wireless_transmitter", MachineTile.Kind.WIRELESS_TRANSMITTER);
-    public static final MachineBlock[] BLOCKS = { CABLE, SOLAR, GENERATOR, TURBINE, BATTERY, FURNACE, CRUSHER, COMPRESSOR, LAVA_GENERATOR, WIND_GENERATOR, GEOTHERMAL_GENERATOR, CREATIVE_GENERATOR, ENDER_GENERATOR, XP_GENERATOR, MATTER_GENERATOR, ANTIMATTER_GENERATOR, DIMENSIONAL_GENERATOR, BIOMASS_GENERATOR, FUSION_REACTOR, HYDROGEN_GENERATOR, STEAM_TURBINE, END_GENERATOR, WIRELESS_TRANSMITTER };
+    public static final MachineBlock[] BLOCKS = { CABLE, SOLAR, GENERATOR, TURBINE, BATTERY, FURNACE, CRUSHER, COMPRESSOR, ENERGY_INFUSER, ENERGY_COMPRESSOR, LAVA_GENERATOR, WIND_GENERATOR, GEOTHERMAL_GENERATOR, CREATIVE_GENERATOR, ENDER_GENERATOR, XP_GENERATOR, MATTER_GENERATOR, ANTIMATTER_GENERATOR, DIMENSIONAL_GENERATOR, BIOMASS_GENERATOR, FUSION_REACTOR, HYDROGEN_GENERATOR, STEAM_TURBINE, END_GENERATOR, WIRELESS_TRANSMITTER };
     private ModRegistry() { }
     @SubscribeEvent public static void blocks(RegistryEvent.Register<Block> event) {
         for (Block block : BLOCKS) event.getRegistry().register(block);
@@ -55,6 +57,8 @@ public final class ModRegistry {
         GameRegistry.registerTileEntity(MachineTile.Furnace.class, id("electric_furnace"));
         GameRegistry.registerTileEntity(MachineTile.Crusher.class, id("electric_crusher"));
         GameRegistry.registerTileEntity(MachineTile.Compressor.class, id("electric_compressor"));
+        GameRegistry.registerTileEntity(MachineTile.EnergyInfuser.class, id("energy_infuser"));
+        GameRegistry.registerTileEntity(MachineTile.EnergyCompressor.class, id("energy_compressor"));
         GameRegistry.registerTileEntity(MachineTile.LavaGenerator.class, id("lava_generator"));
         GameRegistry.registerTileEntity(MachineTile.WindGenerator.class, id("wind_generator"));
         GameRegistry.registerTileEntity(MachineTile.GeothermalGenerator.class, id("geothermal_generator"));
