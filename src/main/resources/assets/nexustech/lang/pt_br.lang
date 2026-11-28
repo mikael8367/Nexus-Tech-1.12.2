@@ -86,3 +86,7 @@ item.nexustech.antimatter.name=Antimatéria
 item.antimatter.name=Antimatéria
 item.nexustech.steam_cell.name=Célula de Vapor
 item.steam_cell.name=Célula de Vapor
+
+item.nexustech.matter_cell.name=Célula de Matéria
+item.nexustech.antimatter_cell.name=Célula de Antimatéria
+tile.nexustech.end_generator.name=Gerador do End

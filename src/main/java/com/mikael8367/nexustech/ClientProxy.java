@@ -20,6 +20,8 @@ public class ClientProxy extends CommonProxy {
     @SubscribeEvent public static void models(ModelRegistryEvent event) {
         for (Block block : ModRegistry.BLOCKS) ModelLoader.setCustomModelResourceLocation(Item.getItemFromBlock(block), 0, new ModelResourceLocation(block.getRegistryName(), "inventory"));
         ModelLoader.setCustomModelResourceLocation(Item.getItemFromBlock(ModRegistry.BRIDGE), 0, new ModelResourceLocation(ModRegistry.BRIDGE.getRegistryName(), "inventory"));
+        for (Item fuel : new Item[] { NexusFuelItems.MATTER_CELL, NexusFuelItems.ANTIMATTER_CELL, NexusFuelItems.HYDROGEN_CELL, NexusFuelItems.STEAM_CELL })
+            ModelLoader.setCustomModelResourceLocation(fuel, 0, new ModelResourceLocation(fuel.getRegistryName(), "inventory"));
     }
     @Override public Object clientGui(int id, EntityPlayer player, World world, int x, int y, int z) {
         BlockPos pos = new BlockPos(x, y, z);
