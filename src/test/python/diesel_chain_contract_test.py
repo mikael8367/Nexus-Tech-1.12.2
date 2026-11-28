@@ -25,7 +25,9 @@ class DieselChainContractTest(unittest.TestCase):
             self.assertIn(name, tiles)
         for phrase in ("Kind.OIL_EXTRACTOR", "Kind.DIESEL_REFINERY", "DieselItems.CRUDE_OIL_BOTTLE", "DieselItems.DIESEL_BOTTLE", "FURNACE_COST"):
             self.assertIn(phrase, logic)
-        self.assertIn("Items.GLASS_BOTTLE", items)
+        self.assertNotIn("setContainerItem", items)
+        self.assertIn("if (kind == Kind.XP_GENERATOR) return new ItemStack(Items.GLASS_BOTTLE);", logic)
+        self.assertNotIn("kind == Kind.DIESEL_GENERATOR) return new ItemStack(Items.GLASS_BOTTLE)", logic)
         self.assertIn("case DIESEL_GENERATOR: return 40", logic)
         self.assertIn("case DIESEL_GENERATOR: return item == DieselItems.DIESEL_BOTTLE ? 300", logic)
 
