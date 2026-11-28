@@ -1,0 +1,99 @@
+package com.mikael8367.nexustech;
+
+import javax.annotation.Nullable;
+import net.minecraft.block.state.IBlockState;
+import net.minecraft.entity.item.EntityItem;
+import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.init.Blocks;
+import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.EnumHand;
+import net.minecraft.util.ITickable;
+import net.minecraft.util.math.BlockPos;
+import net.minecraftforge.fluids.BlockFluidBase;
+import net.minecraftforge.fluids.FluidActionResult;
+import net.minecraftforge.fluids.FluidStack;
+import net.minecraftforge.fluids.FluidTank;
+import net.minecraftforge.fluids.FluidUtil;
+
+/** A physical oil well: it pumps only real source blocks below a complete, loaded derrick. */
+public final class OilWellTile extends MachineTile implements ITickable {
+    private static final int PUMP_COST = 40;
+    private static final int MAX_SCAN = 64;
+    private final FluidTank petroleum = new FluidTank(8000) {
+        @Override protected void onContentsChanged() { if (world != null && !world.isRemote) markDirty(); }
+    };
+
+    public OilWellTile() { super(Kind.OIL_EXTRACTOR, 20000, 0); }
+
+    @Override public void update() {
+        super.update();
+        if (world == null || world.isRemote || !world.isBlockLoaded(pos) || !hasDerrick()) return;
+        if (energy < PUMP_COST || petroleum.getCapacity() - petroleum.getFluidAmount() < 1000) return;
+        BlockPos source = findTopmostOilSource();
+        if (source == null) return;
+        IBlockState state = world.getBlockState(source);
+        if (state.getBlock() != NexusPetroleum.FLUID_BLOCK || state.getValue(BlockFluidBase.LEVEL) != 0) return;
+        // Consume only the exact registered petroleum source block, never a flowing block or arbitrary block.
+        if (world.setBlockToAir(source)) {
+            petroleum.fill(new FluidStack(NexusPetroleum.PETROLEUM, 1000), true);
+            energy -= PUMP_COST;
+            markDirty();
+        }
+    }
+
+    private boolean hasDerrick() {
+        // Four iron-bar legs two blocks tall, with an iron-block crown. All checks are loaded-only.
+        for (net.minecraft.util.EnumFacing face : net.minecraft.util.EnumFacing.HORIZONTALS) {
+            BlockPos lower = pos.up().offset(face), upper = lower.up();
+            if (!world.isBlockLoaded(lower) || !world.isBlockLoaded(upper)) return false;
+            if (world.getBlockState(lower).getBlock() != Blocks.IRON_BARS
+                    || world.getBlockState(upper).getBlock() != Blocks.IRON_BARS) return false;
+        }
+        BlockPos crown = pos.up(3);
+        return world.isBlockLoaded(crown) && world.getBlockState(crown).getBlock() == Blocks.IRON_BLOCK;
+    }
+
+    @Nullable private BlockPos findTopmostOilSource() {
+        for (int depth = 1; depth <= MAX_SCAN && pos.getY() - depth >= 0; depth++) {
+            BlockPos probe = pos.down(depth);
+            if (!world.isBlockLoaded(probe)) return null;
+            IBlockState state = world.getBlockState(probe);
+            if (state.getBlock() == NexusPetroleum.FLUID_BLOCK) {
+                return state.getValue(BlockFluidBase.LEVEL) == 0 ? probe : null;
+            }
+            // The bore may be empty air; any other material ends the bore, so the well cannot tunnel through terrain.
+            if (!state.getBlock().isAir(state, world, probe)) return null;
+        }
+        return null;
+    }
+
+    /** Fill vanilla/Forge universal buckets from this well without losing fluid if the inventory is full. */
+    public boolean tryFillBucket(EntityPlayer player, EnumHand hand) {
+        if (world == null || world.isRemote || !world.isBlockLoaded(pos) || !hasDerrick()) return false;
+        ItemStack held = player.getHeldItem(hand);
+        if (held.isEmpty() || petroleum.getFluidAmount() < 1000) return false;
+        FluidActionResult result = FluidUtil.tryFillContainer(held, petroleum, 1000, player, true);
+        if (!result.isSuccess()) return false;
+        ItemStack filled = result.getResult();
+        if (held.getCount() == 1) player.setHeldItem(hand, filled);
+        else {
+            held.shrink(1);
+            if (!player.inventory.addItemStackToInventory(filled))
+                player.world.spawnEntity(new EntityItem(player.world, player.posX, player.posY, player.posZ, filled));
+        }
+        markDirty();
+        return true;
+    }
+
+    @Override public NBTTagCompound writeToNBT(NBTTagCompound nbt) {
+        super.writeToNBT(nbt);
+        nbt.setTag("PetroleumTank", petroleum.writeToNBT(new NBTTagCompound()));
+        return nbt;
+    }
+
+    @Override public void readFromNBT(NBTTagCompound nbt) {
+        super.readFromNBT(nbt);
+        if (nbt.hasKey("PetroleumTank", 10)) petroleum.readFromNBT(nbt.getCompoundTag("PetroleumTank"));
+    }
+}
