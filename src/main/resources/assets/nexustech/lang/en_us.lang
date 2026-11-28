@@ -106,3 +106,5 @@ tile.nexustech.oil_well.no_deposit=No source petroleum below
 
 fluid.nexustech_petroleum=Petroleum
 tile.nexustech.nexustech_petroleum.name=Petroleum
+tile.nexustech.stellar_collector.name=Stellar Collector
+tile.stellar_collector.name=Stellar Collector
