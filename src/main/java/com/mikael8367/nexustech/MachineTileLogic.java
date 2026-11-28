@@ -10,6 +10,7 @@ import net.minecraft.item.crafting.FurnaceRecipes;
 import net.minecraft.tileentity.TileEntityFurnace;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.math.BlockPos;
+import net.minecraftforge.fluids.FluidStack;
 
 /** Internal machine recipes and ticking logic, operating on the original tile. */
 final class MachineTileLogic {
@@ -18,7 +19,7 @@ final class MachineTileLogic {
         int n = Math.min(amount, tile.capacity - tile.energy);
         if (n > 0) { tile.energy += n; tile.markDirty(); }
     }
-    /** Any of six adjacent loaded blocks of vanilla water with LEVEL > 0 powers the turbine. */
+    /** Adjacent flowing vanilla water powers the turbine. */
     static boolean flowingWater(MachineTile tile) {
         for (EnumFacing face : EnumFacing.VALUES) {
             BlockPos p = tile.logicPos().offset(face);
@@ -71,7 +72,7 @@ final class MachineTileLogic {
         }
         tile.markDirty();
     }
-    // Recipes deliberately use only the specified vanilla items and coal metadata 0.
+    // Vanilla recipes use the requested items and coal metadata 0.
     static ItemStack processResult(Kind kind, ItemStack input) {
         if (input.isEmpty()) return ItemStack.EMPTY;
         if (kind == Kind.CRUSHER) {
