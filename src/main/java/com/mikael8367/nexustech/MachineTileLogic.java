@@ -136,6 +136,80 @@ final class MachineTileLogic {
         IBlockState state = tile.logicWorld().getBlockState(lavaPos);
         if (state.getBlock() == Blocks.LAVA && state.getValue(BlockLiquid.LEVEL) == 0) generate(tile, 24);
     }
+    static boolean isFuelGenerator(Kind kind) {
+        return kind == Kind.ENDER_GENERATOR || kind == Kind.XP_GENERATOR || kind == Kind.MATTER_GENERATOR
+                || kind == Kind.ANTIMATTER_GENERATOR || kind == Kind.BIOMASS_GENERATOR || kind == Kind.FUSION_REACTOR
+                || kind == Kind.HYDROGEN_GENERATOR || kind == Kind.STEAM_TURBINE || kind == Kind.END_GENERATOR;
+    }
+
+    /** Duration is measured in server ticks and only accepts the explicitly supported real items. */
+    static int fuelDuration(Kind kind, ItemStack input) {
+        if (input == null || input.isEmpty()) return 0;
+        net.minecraft.item.Item item = input.getItem();
+        switch (kind) {
+            case ENDER_GENERATOR: return item == Items.ENDER_PEARL ? 100 : 0;
+            case XP_GENERATOR: return item == Items.EXPERIENCE_BOTTLE ? 80 : 0;
+            case MATTER_GENERATOR: return item == NexusFuelItems.MATTER_CELL ? 200 : 0;
+            case ANTIMATTER_GENERATOR: return item == NexusFuelItems.ANTIMATTER_CELL ? 200 : 0;
+            case BIOMASS_GENERATOR:
+                if (item == Items.WHEAT_SEEDS || item == Items.MELON_SEEDS || item == Items.PUMPKIN_SEEDS || item == Items.BEETROOT_SEEDS) return 40;
+                if (item == Items.CARROT || item == Items.POTATO || item == Items.BEETROOT || item == Items.REEDS) return 80;
+                if (item == Items.WHEAT || item == Items.MELON || item == Items.APPLE || item == Items.BREAD) return 120;
+                return 0;
+            case FUSION_REACTOR: return item == NexusFuelItems.HYDROGEN_CELL ? 200 : 0;
+            case HYDROGEN_GENERATOR: return item == NexusFuelItems.HYDROGEN_CELL ? 100 : 0;
+            case STEAM_TURBINE: return item == NexusFuelItems.STEAM_CELL ? 100 : 0;
+            case END_GENERATOR: return item == Items.DRAGON_BREATH ? 150 : 0;
+            default: return 0;
+        }
+    }
+
+    static int fuelFePerTick(Kind kind) {
+        switch (kind) {
+            case ENDER_GENERATOR: return 32;
+            case XP_GENERATOR: return 12;
+            case MATTER_GENERATOR: return 20;
+            case ANTIMATTER_GENERATOR: return 100;
+            case BIOMASS_GENERATOR: return 10;
+            case FUSION_REACTOR: return 150;
+            case HYDROGEN_GENERATOR: return 35;
+            case STEAM_TURBINE: return 60;
+            case END_GENERATOR: return 80;
+            default: return 0;
+        }
+    }
+
+    private static ItemStack fuelContainer(Kind kind, ItemStack input) {
+        if (kind == Kind.XP_GENERATOR) return new ItemStack(Items.GLASS_BOTTLE);
+        return input.getItem().getContainerItem(input);
+    }
+
+    /** Consumes one real fuel per burn and transactionally returns any container item. */
+    static void tickFuelGenerator(MachineTile tile) {
+        if (tile.kind == Kind.END_GENERATOR && tile.logicWorld().provider.getDimension() != 1) return;
+        int rate = fuelFePerTick(tile.kind);
+        if (rate <= 0 || tile.capacity - tile.energy < rate) return;
+        if (tile.burn <= 0) {
+            ItemStack fuel = tile.inventory.getStackInSlot(0);
+            int duration = fuelDuration(tile.kind, fuel);
+            if (duration <= 0) return;
+            ItemStack remainder = fuelContainer(tile.kind, fuel);
+            if (!remainder.isEmpty() && !outputFits(tile, remainder)) return;
+            fuel.shrink(1);
+            if (fuel.isEmpty()) tile.inventory.setStackInSlot(0, ItemStack.EMPTY);
+            if (!remainder.isEmpty()) addOutput(tile, remainder);
+            tile.burn = tile.burnTotal = duration;
+        }
+        tile.burn--;
+        generate(tile, rate);
+        tile.markDirty();
+    }
+
+    /** The dimensional source is passive but only works outside the Overworld. */
+    static void tickDimensionalGenerator(MachineTile tile) {
+        if (tile.logicWorld().provider.getDimension() != 0) generate(tile, 15);
+    }
+
     static void tickLavaGenerator(MachineTile tile) {
         if (tile.capacity - tile.energy < LAVA_FE_PER_TICK) return;
         if (tile.burn <= 0) {
