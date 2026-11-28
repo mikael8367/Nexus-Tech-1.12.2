@@ -16,12 +16,13 @@ import net.minecraftforge.items.CapabilityItemHandler;
 import net.minecraftforge.items.ItemStackHandler;
 import net.minecraftforge.items.IItemHandler;
 public abstract class MachineTile extends TileEntity implements ITickable{
-public enum Kind{CABLE,SOLAR,GENERATOR,TURBINE,BATTERY,FURNACE,CRUSHER,COMPRESSOR,LAVA_GENERATOR,WIND_GENERATOR,GEOTHERMAL_GENERATOR,OIL_EXTRACTOR,DIESEL_REFINERY,DIESEL_GENERATOR,CREATIVE_GENERATOR,ENDER_GENERATOR,XP_GENERATOR,MATTER_GENERATOR,ANTIMATTER_GENERATOR,DIMENSIONAL_GENERATOR,BIOMASS_GENERATOR,FUSION_REACTOR,HYDROGEN_GENERATOR,STEAM_TURBINE,END_GENERATOR,WIRELESS_TRANSMITTER}
+public enum Kind{CABLE,SOLAR,GENERATOR,TURBINE,BATTERY,FURNACE,CRUSHER,COMPRESSOR,LAVA_GENERATOR,WIND_GENERATOR,GEOTHERMAL_GENERATOR,OIL_EXTRACTOR,OIL_WELL,DIESEL_REFINERY,DIESEL_GENERATOR,CREATIVE_GENERATOR,ENDER_GENERATOR,XP_GENERATOR,MATTER_GENERATOR,ANTIMATTER_GENERATOR,DIMENSIONAL_GENERATOR,BIOMASS_GENERATOR,FUSION_REACTOR,HYDROGEN_GENERATOR,STEAM_TURBINE,END_GENERATOR,WIRELESS_TRANSMITTER}
 public static final int FURNACE_TIME = 200,FURNACE_COST = 20;
 public static final int LAVA_BURN_TIME = 1000,LAVA_FE_PER_TICK = 40;
 public final Kind kind;
 public final int capacity;
 int energy,burn,burnTotal,cook;
+int oilReserve=4096;
 private boolean energyTransfer;
 ItemStack cookingInput = ItemStack.EMPTY;
 public final ItemStackHandler inventory;
@@ -52,7 +53,7 @@ inventory = new ItemStackHandler(slots){
 @Override public boolean isItemValid(int slot,ItemStack stack){
 if(kind == Kind.GENERATOR)return slot == 0 && TileEntityFurnace.getItemBurnTime(stack)> 0;
 if(kind == Kind.FURNACE)return slot == 0 && !FurnaceRecipes.instance().getSmeltingResult(stack).isEmpty();
-if(kind == Kind.CRUSHER || kind == Kind.COMPRESSOR || kind == Kind.OIL_EXTRACTOR || kind == Kind.DIESEL_REFINERY)return slot == 0 && !MachineTileLogic.processResult(kind,stack).isEmpty();
+if(kind == Kind.CRUSHER || kind == Kind.COMPRESSOR || kind == Kind.OIL_EXTRACTOR || kind == Kind.OIL_WELL || kind == Kind.DIESEL_REFINERY)return slot == 0 && !MachineTileLogic.processResult(kind,stack).isEmpty();
 if(kind == Kind.LAVA_GENERATOR)return slot == 0 && !stack.isEmpty()&& stack.getItem()== Items.LAVA_BUCKET;
 if(MachineTileLogic.isFuelGenerator(kind))return slot == 0 && MachineTileLogic.fuelDuration(kind,stack)> 0;
 return false;
@@ -76,16 +77,17 @@ public static class LavaGenerator extends MachineTile{public LavaGenerator(){sup
 public static class WindGenerator extends MachineTile{public WindGenerator(){super(Kind.WIND_GENERATOR,20000,0);}}
 public static class GeothermalGenerator extends MachineTile{public GeothermalGenerator(){super(Kind.GEOTHERMAL_GENERATOR,20000,0);}}
 public static class OilExtractor extends MachineTile{public OilExtractor(){super(Kind.OIL_EXTRACTOR,20000,2);}}
+public static class OilWell extends MachineTile{public OilWell(){super(Kind.OIL_WELL,20000,2);}}
 public static class DieselRefinery extends MachineTile{public DieselRefinery(){super(Kind.DIESEL_REFINERY,20000,2);}}
 public static class DieselGenerator extends MachineTile{public DieselGenerator(){super(Kind.DIESEL_GENERATOR,60000,2);}}
 public static class WirelessTransmitter extends MachineTile{public WirelessTransmitter(){super(Kind.WIRELESS_TRANSMITTER,20000,0);}}
 final net.minecraft.world.World logicWorld(){return world;}
 final net.minecraft.util.math.BlockPos logicPos(){return pos;}
 private boolean isOutputMachine(){return inventory.getSlots()> 1;}
-@Override public boolean hasCapability(Capability<?> capability,@Nullable EnumFacing facing){
+@Override public boolean hasCapability(Capability capability,@Nullable EnumFacing facing){
 return capability == CapabilityEnergy.ENERGY ||(capability == CapabilityItemHandler.ITEM_HANDLER_CAPABILITY && inventory.getSlots()> 0)|| super.hasCapability(capability,facing);
 }
-@Override public <T> T getCapability(Capability<T> capability,@Nullable EnumFacing facing){
+@Override public T getCapability(Capability capability,@Nullable EnumFacing facing){
 if(capability == CapabilityEnergy.ENERGY)return CapabilityEnergy.ENERGY.cast(facing == null ? storage : sided[facing.ordinal()]);
 if(capability == CapabilityItemHandler.ITEM_HANDLER_CAPABILITY && inventory.getSlots()> 0)return CapabilityItemHandler.ITEM_HANDLER_CAPABILITY.cast(automation);
 return super.getCapability(capability,facing);
@@ -133,7 +135,7 @@ break;
 case TURBINE: if(MachineTileLogic.flowingWater(this))MachineTileLogic.generate(this,30);break;
 case GENERATOR: MachineTileLogic.tickGenerator(this);break;
 case FURNACE: MachineTileLogic.tickFurnace(this);break;
-case CRUSHER: case COMPRESSOR: case OIL_EXTRACTOR: case DIESEL_REFINERY: MachineTileLogic.tickProcessor(this);break;
+case CRUSHER: case COMPRESSOR: case OIL_EXTRACTOR: case OIL_WELL: case DIESEL_REFINERY: MachineTileLogic.tickProcessor(this);break;
 case LAVA_GENERATOR: MachineTileLogic.tickLavaGenerator(this);break;
 case WIND_GENERATOR: MachineTileLogic.tickWindGenerator(this);break;
 case GEOTHERMAL_GENERATOR: MachineTileLogic.tickGeothermalGenerator(this);break;
@@ -144,7 +146,7 @@ case BIOMASS_GENERATOR: case FUSION_REACTOR: case HYDROGEN_GENERATOR: case STEAM
 MachineTileLogic.tickFuelGenerator(this);break;
 default: break;
 }
-if(kind == Kind.BATTERY || kind == Kind.FURNACE || kind == Kind.CRUSHER || kind == Kind.COMPRESSOR || kind == Kind.OIL_EXTRACTOR || kind == Kind.DIESEL_REFINERY){
+if(kind == Kind.BATTERY || kind == Kind.FURNACE || kind == Kind.CRUSHER || kind == Kind.COMPRESSOR || kind == Kind.OIL_EXTRACTOR || kind == Kind.OIL_WELL || kind == Kind.DIESEL_REFINERY){
 int request = Math.min(capacity - energy,kind == Kind.BATTERY ? 128 : 100);
 if(request > 0){
 energyTransfer = true;
@@ -187,6 +189,7 @@ energyTransfer = false;
 }
 @Override public NBTTagCompound writeToNBT(NBTTagCompound nbt){
 super.writeToNBT(nbt);
+nbt.setInteger("OilReserve",oilReserve);
 nbt.setInteger("Energy",energy);nbt.setInteger("Burn",burn);nbt.setInteger("BurnTotal",burnTotal);nbt.setInteger("Cook",cook);
 nbt.setTag("Inventory",inventory.serializeNBT());
 if(!cookingInput.isEmpty())nbt.setTag("CookingInput",cookingInput.writeToNBT(new NBTTagCompound()));
@@ -194,6 +197,7 @@ return nbt;
 }
 @Override public void readFromNBT(NBTTagCompound nbt){
 super.readFromNBT(nbt);
+oilReserve=nbt.hasKey("OilReserve")?Math.max(0,Math.min(4096,nbt.getInteger("OilReserve"))):4096;
 energy = Math.max(0,Math.min(capacity,nbt.getInteger("Energy")));
 burn = Math.max(0,nbt.getInteger("Burn"));burnTotal = Math.max(0,nbt.getInteger("BurnTotal"));
 cook = Math.max(0,Math.min(FURNACE_TIME - 1,nbt.getInteger("Cook")));
@@ -204,6 +208,6 @@ inventory.deserializeNBT(savedInventory);
 }
 cookingInput = nbt.hasKey("CookingInput",10)? new ItemStack(nbt.getCompoundTag("CookingInput")): ItemStack.EMPTY;
 }
-int field(int index){switch(index){case 0: return energy;case 1: return burn;case 2: return burnTotal;case 3: return cook;default: return 0;}}
-void setField(int index,int value){switch(index){case 0: energy = value;break;case 1: burn = value;break;case 2: burnTotal = value;break;case 3: cook = value;break;default: break;}}
+int field(int index){switch(index){case 0: return energy;case 1: return burn;case 2: return burnTotal;case 3: return cook;case 4:return oilReserve;default: return 0;}}
+void setField(int index,int value){switch(index){case 0: energy = value;break;case 1: burn = value;break;case 2: burnTotal = value;break;case 3: cook = value;break;case 4:oilReserve=Math.max(0,Math.min(4096,value));break;default: break;}}
 }
