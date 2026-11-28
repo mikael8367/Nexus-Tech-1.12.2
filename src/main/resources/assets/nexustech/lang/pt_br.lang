@@ -90,3 +90,12 @@ item.steam_cell.name=Célula de Vapor
 item.nexustech.matter_cell.name=Célula de Matéria
 item.nexustech.antimatter_cell.name=Célula de Antimatéria
 tile.nexustech.end_generator.name=Gerador do End
+
+tile.nexustech.novel_biofuel_generator.name=Gerador de Biocombustível
+tile.nexustech.novel_kinetic_generator.name=Gerador Cinético
+tile.nexustech.novel_radioactive_generator.name=Gerador Radioativo
+item.nexustech.bio_fuel.name=Briquete de Biocombustível
+item.nexustech.kinetic_crank.name=Manivela Cinética
+item.nexustech.radioactive_cell.name=Célula Radioativa
+gui.nexustech.novel.fuel=Combustível:
+gui.nexustech.novel.crank=Use a manivela para gerar energia.
