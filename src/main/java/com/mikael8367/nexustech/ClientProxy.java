@@ -2,6 +2,10 @@ package com.mikael8367.nexustech;
 
 import net.minecraft.block.Block;
 import com.mikael8367.nexustech.experiment.tenmachines.ExperimentalClientModels;
+import com.mikael8367.nexustech.experiment.tenmachines.ProcessingBlock;
+import com.mikael8367.nexustech.experiment.tenmachines.ProcessingContainer;
+import com.mikael8367.nexustech.experiment.tenmachines.ProcessingGui;
+import com.mikael8367.nexustech.experiment.tenmachines.ProcessingTile;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.client.renderer.block.model.ModelResourceLocation;
 import net.minecraft.entity.player.EntityPlayer;
@@ -36,12 +40,25 @@ public class ClientProxy extends CommonProxy {
     @Override public Object clientGui(int id, EntityPlayer player, World world, int x, int y, int z) {
         BlockPos pos = new BlockPos(x, y, z);
         if (!world.isBlockLoaded(pos)) return null;
+        if (id == NexusTech.GUI_TEN_MACHINES) {
+            TileEntity tile = world.getTileEntity(pos);
+            if (!(tile instanceof ProcessingTile)
+                    || !(world.getBlockState(pos).getBlock() instanceof ProcessingBlock)
+                    || ((ProcessingBlock)world.getBlockState(pos).getBlock()).kind() != ((ProcessingTile)tile).kind()) return null;
+            ProcessingContainer container = new ProcessingContainer(player.inventory, (ProcessingTile)tile);
+            return container.canInteractWith(player)
+                    ? new ProcessingGui(player.inventory, (ProcessingTile)tile) : null;
+        }
         if (id == 1) {
             TileEntity bridge = world.getTileEntity(pos);
             return bridge instanceof BridgeTile ? new BridgeGui(player, (BridgeTile) bridge) : null;
         }
         if (id != 0) return null;
         TileEntity tile = world.getTileEntity(pos);
-        return tile instanceof MachineTile && ((MachineTile)tile).kind != MachineTile.Kind.CABLE ? new MachineGui(player.inventory, (MachineTile)tile) : null;
+        if (!(tile instanceof MachineTile) || ((MachineTile) tile).kind == MachineTile.Kind.CABLE
+                || !(world.getBlockState(pos).getBlock() instanceof MachineBlock)
+                || ((MachineBlock) world.getBlockState(pos).getBlock()).kind != ((MachineTile) tile).kind) return null;
+        MachineContainer container = new MachineContainer(player.inventory, (MachineTile) tile);
+        return container.canInteractWith(player) ? new MachineGui(player.inventory, (MachineTile) tile) : null;
     }
 }
