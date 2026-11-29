@@ -8,13 +8,11 @@ import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.EnumHand;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.text.TextComponentString;
 import net.minecraft.world.World;
-import net.minecraftforge.energy.CapabilityEnergy;
-import net.minecraftforge.energy.IEnergyStorage;
 
 public final class ProcessingBlock extends Block {
  private final MachineKind kind;
+ public MachineKind kind(){ return kind; }
  ProcessingBlock(MachineKind kind){
   super(Material.IRON);this.kind=kind;
   setRegistryName("nexustech",kind.id);setUnlocalizedName("nexustech."+kind.id);
@@ -23,7 +21,9 @@ public final class ProcessingBlock extends Block {
  @Override public boolean hasTileEntity(IBlockState state){return true;}
  @Override public TileEntity createTileEntity(World world,IBlockState state){return ExperimentalRegistry.createTile(kind);}
  @Override public boolean onBlockActivated(World w,BlockPos p,IBlockState state,EntityPlayer player,EnumHand hand,EnumFacing side,float x,float y,float z){
-  if(!w.isRemote && hand==EnumHand.MAIN_HAND){TileEntity tile=w.getTileEntity(p);if(tile instanceof ProcessingTile){ProcessingTile t=(ProcessingTile)tile;IEnergyStorage e=t.getCapability(CapabilityEnergy.ENERGY,side);if(e!=null)player.sendStatusMessage(new TextComponentString(kind.id+": "+e.getEnergyStored()+"/20000 FE | "+t.progress()+"/100"),true);}}
+  if(hand==EnumHand.MAIN_HAND && !w.isRemote && w.isBlockLoaded(p)
+      && w.getTileEntity(p) instanceof ProcessingTile)
+   player.openGui(com.mikael8367.nexustech.NexusTech.INSTANCE,com.mikael8367.nexustech.NexusTech.GUI_TEN_MACHINES,w,p.getX(),p.getY(),p.getZ());
   return true;
  }
  @Override public void breakBlock(World w,BlockPos p,IBlockState state){
