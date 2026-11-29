@@ -20,7 +20,8 @@ import net.minecraftforge.fluids.FluidUtil;
 public final class OilWellTile extends MachineTile implements ITickable {
     private static final int PUMP_COST = 40;
     private static final int MAX_SCAN = 64;
-    private final FluidTank petroleum = new FluidTank(8000) {
+    public static final int PETROLEUM_CAPACITY = 8000;
+    private final FluidTank petroleum = new FluidTank(PETROLEUM_CAPACITY) {
         @Override protected void onContentsChanged() { if (world != null && !world.isRemote) markDirty(); }
     };
 
@@ -66,6 +67,16 @@ public final class OilWellTile extends MachineTile implements ITickable {
             if (!state.getBlock().isAir(state, world, probe)) return null;
         }
         return null;
+    }
+
+    /** Read-only tank telemetry for the GUI; never mutates the fluid inventory. */
+    public int petroleumAmount() { return petroleum.getFluidAmount(); }
+
+    /** True only when the same bounded, loaded-only checks used by the pump can succeed now. */
+    public boolean canPumpForGui() {
+        if (world == null || !world.isBlockLoaded(pos) || energy < PUMP_COST
+                || petroleum.getCapacity() - petroleum.getFluidAmount() < 1000 || !hasDerrick()) return false;
+        return findTopmostOilSource() != null;
     }
 
     /** Fill vanilla/Forge universal buckets from this well without losing fluid if the inventory is full. */
