@@ -110,19 +110,13 @@ public final class WirelessEnergy {
                 if (dx * dx + dy * dy + dz * dz > radiusSquared) continue;
                 if (!endpoint.canReceive()) continue;
                 int offered = budget - moved;
-                int accepted;
-                try {
-                    accepted = endpoint.receive(offered, simulate);
-                } catch (RuntimeException uncertainMutation) {
-                    // There is no reliable way to know whether a receiver changed
-                    // its storage before throwing. Never refund this budget later.
-                    if (!simulate) return budget;
-                    continue;
-                }
+                int accepted = endpoint.receive(offered, simulate);
                 moved += clamp(accepted, 0, offered);
             } catch (RuntimeException invalidEndpoint) {
-                // Capability discovery is expected not to mutate energy. Skip a
-                // broken endpoint and continue with the other loaded receivers.
+                // Any endpoint callback may mutate before throwing. On a real
+                // transfer the full source budget is ambiguous: consume it and stop.
+                if (!simulate) return budget;
+                // Simulation has no source debit; skip this endpoint and continue.
             }
         }
         return moved;
