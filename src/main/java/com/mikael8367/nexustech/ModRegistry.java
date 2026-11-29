@@ -8,6 +8,7 @@ import net.minecraftforge.event.RegistryEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.registry.GameRegistry;
+import com.mikael8367.nexustech.experiment.tenmachines.ExperimentalRegistry;
 
 @Mod.EventBusSubscriber(modid = NexusTech.MODID)
 public final class ModRegistry {
@@ -52,15 +53,18 @@ public final class ModRegistry {
     private ModRegistry() { }
     @SubscribeEvent public static void blocks(RegistryEvent.Register<Block> event) {
         for (Block block : BLOCKS) event.getRegistry().register(block);
+        ExperimentalRegistry.registerBlocks(event.getRegistry());
         event.getRegistry().register(BRIDGE);
         event.getRegistry().register(NexusPetroleum.FLUID_BLOCK);
     }
     @SubscribeEvent public static void items(RegistryEvent.Register<Item> event) {
         for (Block block : BLOCKS) event.getRegistry().register(new ItemBlock(block).setRegistryName(block.getRegistryName()));
+        ExperimentalRegistry.registerItems(event.getRegistry());
         event.getRegistry().register(new ItemBlock(BRIDGE).setRegistryName(BRIDGE.getRegistryName()));
     }
     public static void registerTiles() {
         GameRegistry.registerTileEntity(BridgeTile.class, id("storage_bridge"));
+        ExperimentalRegistry.registerTiles();
         GameRegistry.registerTileEntity(MachineTile.Cable.class, id("energy_cable"));
         GameRegistry.registerTileEntity(MachineTile.Solar.class, id("solar_panel"));
         GameRegistry.registerTileEntity(MachineTile.Generator.class, id("coal_generator"));
