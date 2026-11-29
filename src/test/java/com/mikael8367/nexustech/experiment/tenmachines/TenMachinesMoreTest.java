@@ -48,19 +48,22 @@ public final class TenMachinesMoreTest extends TenMachinesTest {
   FakeWorld client=world(true);ProcessingTile ct=machine(MachineKind.SUGAR_MILL,client);ok(!inv(ct).insertItem(0,new ItemStack(Items.REEDS),false).isEmpty(),"client insertion blocked");eq(energy(ct).receiveEnergy(100,false),0,"client FE blocked");tick(ct,200);ok(inv(ct).getStackInSlot(2).isEmpty(),"client update blocked");
   FakeWorld feedWorld=world(false); ProcessingTile fed=machine(MachineKind.SUGAR_MILL,feedWorld); IItemHandler feed=inv(fed); feed.insertItem(0,new ItemStack(Items.REEDS),false); charge(fed,2000); tick(fed,50); feed.insertItem(0,new ItemStack(Items.REEDS),false); eq(fed.progress(),50,"same ingredient insertion preserves progress"); tick(fed,50); eq(feed.getStackInSlot(2).getCount(),1,"continuous feed completes cycle");
    FakeWorld u=world(false);ProcessingTile reset=machine(MachineKind.PAPER_PRESS,u);inv(reset).insertItem(0,new ItemStack(Items.REEDS,4),false);charge(reset,2000);tick(reset,10);inv(reset).extractItem(0,1,false);eq(reset.progress(),0,"input mutation resets progress");u.loaded=false;eq(energy(reset).receiveEnergy(10,false),0,"unloaded refused");
-  // Reentrant break during an item transfer must never also spawn transferred contents.
+  // Reentrant removal after handler commit must conserve transferred items: the
+  // source receives its remainder and the committed tile contents drop once.
   FakeWorld transferWorld=world(false);ProcessingTile transfer=machine(MachineKind.SUGAR_MILL,transferWorld);IItemHandler transferInv=inv(transfer);
   transferWorld.onDirty=()->transfer.requestDrops(transferWorld,POS);
   ItemStack transferRemainder=transferInv.insertItem(0,new ItemStack(Items.REEDS,2),false);
   ok(transferRemainder.isEmpty(),"transfer committed before reentrant removal");
-  eq(transferWorld.drops.size(),0,"reentrant transfer does not spawn duplicate drop");
+  eq(transferWorld.drops.size(),1,"reentrant transfer drops committed stack once");
+  same(transferWorld.drops.get(0),new ItemStack(Items.REEDS,2),"reentrant input conserved");
   ok(transferInv.getStackInSlot(0).isEmpty(),"reentrant broken machine is cleared");
-  FakeWorld extractWorld=world(false);ProcessingTile extracting=machine(MachineKind.SUGAR_MILL,extractWorld);IItemHandler extractInv=inv(extracting);
-  extractInv.insertItem(0,new ItemStack(Items.REEDS),false);charge(extracting,2000);tick(extracting,100);
+  FakeWorld extractWorld=world(false);ProcessingTile extracting=machine(MachineKind.BONE_MILL,extractWorld);IItemHandler extractInv=inv(extracting);
+  extractInv.insertItem(0,new ItemStack(Items.BONE),false);charge(extracting,2000);tick(extracting,100);
   extractWorld.onDirty=()->extracting.requestDrops(extractWorld,POS);
   ItemStack extracted=extractInv.extractItem(2,1,false);
-  eq(extracted.getCount(),1,"extract transfer completes once");same(extracted,new ItemStack(Items.SUGAR),"extracted stack returned");
-  eq(extractWorld.drops.size(),0,"reentrant extraction does not spawn duplicate drop");
+  eq(extracted.getCount(),1,"extract transfer completes once");same(extracted,new ItemStack(Items.DYE,1,15),"extracted item returned");
+  eq(extractWorld.drops.size(),1,"reentrant extraction drops only remaining stack");
+  same(extractWorld.drops.get(0),new ItemStack(Items.DYE,2,15),"reentrant output remainder conserved");
   // Reentrant block removal during a processing tick is not an item transfer; committed contents drop once.
   FakeWorld d=world(false);ProcessingTile breaking=machine(MachineKind.BONE_MILL,d);IItemHandler bi=inv(breaking);bi.insertItem(0,new ItemStack(Items.BONE),false);charge(breaking,2000);tick(breaking,99);
   d.onDirty=()->{ok(bi.getStackInSlot(0).isEmpty(),"callback sees ingredient consumed");same(bi.getStackInSlot(2),new ItemStack(Items.DYE,3,15),"callback sees complete result");ok(bi.extractItem(2,1,false).isEmpty(),"busy blocks callback extraction");breaking.requestDrops(d,POS);breaking.requestDrops(d,POS);};
