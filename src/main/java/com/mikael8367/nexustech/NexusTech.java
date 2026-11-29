@@ -13,6 +13,7 @@ public class NexusTech {
     // Forge requires this before pre-initialization to register the universal bucket.
     static { FluidRegistry.enableUniversalBucket(); }
     public static final String MODID = "nexustech", NAME = "Nexus Tech", VERSION = "1.0";
+    public static final int GUI_TEN_MACHINES = 2;
     public static final CreativeTabs CREATIVE_TAB = new CreativeTabs(MODID) {
         @Override public ItemStack getTabIconItem() {
             // Resolve the registered block item only when the creative inventory requests it.
