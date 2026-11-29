@@ -40,9 +40,9 @@ public final class NexusEndpointFailureTest extends NexusEnergyTestSupport {
         eq(EnergyNetwork.send(w, O, O, 100, true, false), 70, "push simulation " + failure);
         eq(generator.energy, 200, "sim generator unchanged"); eq(first.energy + last.energy, 0, "sim sinks unchanged");
         generator.update();
-        eq(generator.energy, failure == Failure.RECEIVE ? 100 : 130, "actual sender debit " + failure);
+        eq(generator.energy, 100, "ambiguous actual offer fully debited " + failure);
         eq(first.energy, 40, "first sink credited " + failure);
-        eq(last.energy, failure == Failure.RECEIVE ? 0 : 30, "later sink credited " + failure);
+        eq(last.energy, 0, "later sink untouched after ambiguous callback " + failure);
         ok(generator.energy + first.energy + last.energy + bad.energy <= 200, "no FE duplication " + failure);
         eq(bad.calls, 2, "one callback failure per traversal " + failure);
     }
@@ -73,8 +73,9 @@ public final class NexusEndpointFailureTest extends NexusEnergyTestSupport {
         // Isolate send so the battery's preliminary pull does not probe this endpoint.
         eq(EnergyNetwork.send(w, O, O, 100, true, true), 70, "battery probe simulation");
         eq(first.energy + last.energy, 0, "battery probe simulation unchanged");
-        eq(EnergyNetwork.send(w, O, O, 100, false, true), 70, "battery probe actual");
-        eq(first.energy + last.energy, 70, "other endpoints credited despite probe failure");
+        eq(EnergyNetwork.send(w, O, O, 100, false, true), 100, "battery probe failure conservatively debited");
+        eq(first.energy, 40, "earlier sink retained before failed battery probe");
+        eq(last.energy, 0, "later sink not touched after failed battery probe");
         eq(bad.calls, 2, "probe failure once per traversal");
     }
 
@@ -102,6 +103,57 @@ public final class NexusEndpointFailureTest extends NexusEnergyTestSupport {
         eq(bad.calls, 1, "failed endpoint is not retried on another face");
     }
 
+    static void mutatePullThenThrow() throws Exception {
+        FakeWorld w = world(false); Crusher crusher = new Crusher();
+        Endpoint first = new Endpoint(100, false, true); first.extractLimit = 40;
+        Endpoint bad = new Endpoint(100, false, true) {
+            @Override public int extractEnergy(int amount, boolean sim) {
+                if (sim) return 0;
+                energy -= 20;
+                throw new IllegalStateException("failure after source debit");
+            }
+        };
+        Endpoint last = new Endpoint(100, false, true); last.extractLimit = 30;
+        w.put(O, crusher); w.put(O.down(), first); w.put(O.up(), bad); w.put(O.north(), last);
+        crusher.update();
+        eq(crusher.energy, 70, "only reported source extraction is credited");
+        eq(first.energy, 60, "known first extraction debited");
+        eq(bad.energy, 80, "ambiguous source mutation retained");
+        eq(last.energy, 70, "later valid source still transferred");
+        eq(crusher.energy + first.energy + bad.energy + last.energy, 280,
+                "pull exception may lose unknown FE but cannot duplicate it");
+    }
+
+    static void ambiguousPushMutation(Failure point) throws Exception {
+        FakeWorld w = world(false); Generator generator = new Generator(); generator.energy = 200;
+        Endpoint first = new Endpoint(0, true, false); first.receiveLimit = 40;
+        Endpoint bad = new Endpoint(0, true, false) {
+            @Override public <T> T getCapability(Capability<T> cap, EnumFacing side) {
+                if (point == Failure.CAPABILITY) {
+                    energy += 20;
+                    throw new IllegalStateException("failure after capability-side mutation");
+                }
+                return super.getCapability(cap, side);
+            }
+            @Override public boolean canReceive() {
+                if (point == Failure.CAN_RECEIVE) {
+                    energy += 20;
+                    throw new IllegalStateException("failure after receive-probe mutation");
+                }
+                return super.canReceive();
+            }
+        };
+        Endpoint last = new Endpoint(0, true, false);
+        w.put(O, generator); w.put(O.down(), first); w.put(O.up(), bad); w.put(O.north(), last);
+        generator.update();
+        eq(generator.energy, 100, "whole ambiguous offer debited " + point);
+        eq(first.energy, 40, "known earlier transfer preserved " + point);
+        eq(bad.energy, 20, "mutation before exception retained " + point);
+        eq(last.energy, 0, "no transfer attempted after ambiguity " + point);
+        ok(generator.energy + first.energy + bad.energy + last.energy <= 200,
+                "ambiguous callback cannot duplicate FE " + point);
+    }
+
     static void mutateThenThrow(boolean full) throws Exception {
         FakeWorld w = world(false); Generator generator = new Generator(); generator.energy = 200;
         Endpoint first = new Endpoint(0, true, false); first.receiveLimit = 40;
@@ -122,12 +174,42 @@ public final class NexusEndpointFailureTest extends NexusEnergyTestSupport {
         ok(generator.energy + first.energy + bad.energy + last.energy <= 200, "no duplication");
     }
 
+    static void errorDuringPushDoesNotRefund() throws Exception {
+        FakeWorld w = world(false); Generator generator = new Generator(); generator.energy = 200;
+        Endpoint first = new Endpoint(0, true, false); first.receiveLimit = 40;
+        Endpoint broken = new Endpoint(0, true, false) {
+            @Override public int receiveEnergy(int amount, boolean simulate) {
+                if (simulate) return 0;
+                energy += 20;
+                throw new AssertionError("test Error after endpoint mutation");
+            }
+        };
+        Endpoint last = new Endpoint(0, true, false);
+        w.put(O, generator); w.put(O.down(), first); w.put(O.up(), broken); w.put(O.north(), last);
+        try {
+            generator.update();
+            throw new AssertionError("expected endpoint Error");
+        } catch (AssertionError error) {
+            if (!"test Error after endpoint mutation".equals(error.getMessage())) throw error;
+        }
+        eq(generator.energy, 100, "reserved offer must not be refunded after Error");
+        eq(first.energy, 40, "earlier valid transfer survives Error");
+        eq(broken.energy, 20, "mutation before Error survives");
+        eq(last.energy, 0, "later endpoint is not called after Error");
+        ok(generator.energy + first.energy + broken.energy + last.energy <= 200,
+                "Error after valid transfer cannot duplicate energy");
+    }
+
     public static void main(String[] args) throws Exception {
         Bootstrap.register(); setupCapability();
         for (Failure f : new Failure[]{Failure.CAPABILITY, Failure.CAN_RECEIVE, Failure.RECEIVE}) push(f);
         for (Failure f : new Failure[]{Failure.CAPABILITY, Failure.CAN_EXTRACT, Failure.EXTRACT}) pull(f);
         batteryProbe(Failure.PROBE_EXTRACTION); batteryProbe(Failure.CAN_EXTRACT);
-        sharedCapacity(); noRetryAcrossFaces(); mutateThenThrow(false); mutateThenThrow(true);
+        sharedCapacity(); noRetryAcrossFaces();
+        mutatePullThenThrow();
+        ambiguousPushMutation(Failure.CAPABILITY); ambiguousPushMutation(Failure.CAN_RECEIVE);
+        mutateThenThrow(false); mutateThenThrow(true);
+        errorDuringPushDoesNotRefund();
         Bootstrap.printToSYSOUT("PASS endpoint callback failures, conservation, simulations, battery probe and shared capacity");
     }
 }
