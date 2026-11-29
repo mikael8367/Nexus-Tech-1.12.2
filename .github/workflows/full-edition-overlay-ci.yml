@@ -7,7 +7,7 @@ on:
       - 'NexusTech-projeto-montagens-livro-experimental.zip'
       - 'scripts/generate_full_edition_overlay.py'
       - 'scripts/reconstruct_full_edition.py'
-      - 'scripts/full-edition-overlay-parts/part-000.b64'
+      - 'scripts/full-edition-overlay-parts/**'
       - '.github/workflows/full-edition-overlay-ci.yml'
   workflow_dispatch:
 permissions:
@@ -38,6 +38,13 @@ jobs:
             --base-zip NexusTech-projeto-montagens-livro-experimental.zip \
             --overlay "$RUNNER_TEMP/nexustech-overlay.json" \
             --output-directory "$RUNNER_TEMP/nexustech-full-edition-reconstructed"
+      - name: Run full-edition JAR validator regression tests
+        if: hashFiles('scripts/full-edition-overlay-parts/part-000.b64') != ''
+        working-directory: ${{ runner.temp }}/nexustech-full-edition-reconstructed
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 ci/test_validate_full_jar.py
       - name: Record source inventory and Java runtime
         if: hashFiles('scripts/full-edition-overlay-parts/part-000.b64') != ''
         working-directory: ${{ runner.temp }}/nexustech-full-edition-reconstructed
