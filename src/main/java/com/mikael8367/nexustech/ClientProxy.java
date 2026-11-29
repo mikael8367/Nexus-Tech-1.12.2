@@ -1,6 +1,7 @@
 package com.mikael8367.nexustech;
 
 import net.minecraft.block.Block;
+import com.mikael8367.nexustech.experiment.tenmachines.ExperimentalClientModels;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.client.renderer.block.model.ModelResourceLocation;
 import net.minecraft.entity.player.EntityPlayer;
@@ -20,6 +21,7 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 @Mod.EventBusSubscriber(modid = NexusTech.MODID, value = Side.CLIENT)
 public class ClientProxy extends CommonProxy {
     @SubscribeEvent public static void models(ModelRegistryEvent event) {
+        ExperimentalClientModels.registerModels();
         for (Block block : ModRegistry.BLOCKS) ModelLoader.setCustomModelResourceLocation(Item.getItemFromBlock(block), 0, new ModelResourceLocation(block.getRegistryName(), "inventory"));
         ModelLoader.setCustomModelResourceLocation(Item.getItemFromBlock(ModRegistry.BRIDGE), 0, new ModelResourceLocation(ModRegistry.BRIDGE.getRegistryName(), "inventory"));
         ModelLoader.setCustomStateMapper(NexusPetroleum.FLUID_BLOCK, new StateMapperBase() {
