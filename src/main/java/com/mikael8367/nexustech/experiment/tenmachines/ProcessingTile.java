@@ -22,14 +22,24 @@ public abstract class ProcessingTile extends TileEntity implements ITickable {
  private final MachineKind kind;
  private final ItemStack[] slots={ItemStack.EMPTY,ItemStack.EMPTY,ItemStack.EMPTY};
  private int energy,progress;
- private boolean busy,pendingDrop,dropped,handlerCall,dropUnsafe;
+ private boolean busy,pendingDrop,dropped;
  private World dropWorld; private BlockPos dropPos;
  protected ProcessingTile(MachineKind kind) { this.kind=kind; }
  public final MachineKind kind(){ return kind; }
  public final int progress(){ return progress; }
- private boolean live(){ return !pendingDrop && !dropped && world!=null && !world.isRemote && !isInvalid() && world.isBlockLoaded(pos) && world.getTileEntity(pos)==this; }
+ public final int energyStored(){ return energy; }
+ public final int guiField(int field){ return field==0?energy:field==1?progress:0; }
+ public final void setGuiField(int field,int value){
+  if(world==null || !world.isRemote)return;
+  if(field==0)energy=Math.max(0,Math.min(CAPACITY,value));
+  else if(field==1)progress=Math.max(0,Math.min(TICKS-1,value));
+ }
+ public final IItemHandler itemHandler(){ return itemAccess; }
+ public final boolean isAvailableForGui(){ return !pendingDrop && !dropped && world!=null && !isInvalid() && world.isBlockLoaded(pos) && world.getTileEntity(pos)==this; }
+ private boolean live(){ return isAvailableForGui() && !world.isRemote; }
+ private boolean itemAccessible(){ return isAvailableForGui(); }
  private void finish(boolean dirty){
-  try { if(dirty && !pendingDrop && !dropped) markDirty(); }
+  try { if(dirty && !pendingDrop && !dropped && world!=null && !world.isRemote) markDirty(); }
   finally { busy=false; if(pendingDrop) flushDrops(); }
  }
  private final IItemHandler itemAccess=new IItemHandler(){
@@ -39,26 +49,33 @@ public abstract class ProcessingTile extends TileEntity implements ITickable {
   public boolean isItemValid(int slot,ItemStack s){return slot>=0 && slot<2 && kind.accepts(slot,s);}
   public ItemStack insertItem(int slot,ItemStack stack,boolean simulate){
    if(stack==null || stack.isEmpty()) return ItemStack.EMPTY;
-   if(busy || !live() || slot<0 || slot>1 || !kind.accepts(slot,stack)) return stack;
-   busy=true; handlerCall=true; boolean changed=false;
+   if(busy || !itemAccessible() || slot<0 || slot>2) return stack;
+   // SlotItemHandler.putStack is also how Container applies authoritative slot
+   // updates on the client. Permit that replica path to mirror output slots and
+   // legacy/invalid saved inputs; normal GUI insertion is still gated by
+   // isItemValid, while the server path below remains strictly input-only.
+   boolean clientReplica=world!=null && world.isRemote;
+   if(!clientReplica && (slot>1 || !kind.accepts(slot,stack))) return stack;
+   busy=true; boolean changed=false;
    try {
     ItemStack old=slots[slot];
     if(!old.isEmpty() && (!ItemStack.areItemsEqual(old,stack) || !ItemStack.areItemStackTagsEqual(old,stack))) return stack;
     int limit=Math.min(64,stack.getMaxStackSize()); int n=Math.min(stack.getCount(),Math.max(0,limit-(old.isEmpty()?0:old.getCount())));
     if(n<=0) return stack;
     ItemStack rem=stack.copy(); rem.shrink(n);
-    if(!simulate){ItemStack replacement=old.isEmpty()?stack.copy():old.copy(); replacement.setCount((old.isEmpty()?0:old.getCount())+n); slots[slot]=replacement; if(old.isEmpty())progress=0; changed=true;}
+    if(!simulate){ItemStack replacement=old.isEmpty()?stack.copy():old.copy(); replacement.setCount((old.isEmpty()?0:old.getCount())+n); slots[slot]=replacement; if(old.isEmpty() && !clientReplica)progress=0; changed=true;}
     return rem;
-   } finally {try { finish(changed); } finally { handlerCall=false; }}
+   } finally { finish(changed); }
   }
   public ItemStack extractItem(int slot,int amount,boolean simulate){
-   if(busy || !live() || slot<0 || slot>2 || amount<=0 || slots[slot].isEmpty()) return ItemStack.EMPTY;
-   busy=true; handlerCall=true; boolean changed=false;
+   if(busy || !itemAccessible() || slot<0 || slot>2 || amount<=0 || slots[slot].isEmpty()) return ItemStack.EMPTY;
+   boolean clientReplica=world!=null && world.isRemote;
+   busy=true; boolean changed=false;
    try {
     ItemStack old=slots[slot], result=old.copy(); int n=Math.min(amount,old.getCount()); result.setCount(n);
-    if(!simulate){ItemStack remaining=old.copy(); remaining.shrink(n); slots[slot]=remaining.isEmpty()?ItemStack.EMPTY:remaining; if(slot<2)progress=0; changed=true;}
+    if(!simulate){ItemStack remaining=old.copy(); remaining.shrink(n); slots[slot]=remaining.isEmpty()?ItemStack.EMPTY:remaining; if(slot<2 && !clientReplica)progress=0; changed=true;}
     return result;
-   } finally {try { finish(changed); } finally { handlerCall=false; }}
+   } finally { finish(changed); }
   }
  };
  private final IEnergyStorage energyAccess=new IEnergyStorage(){
@@ -99,18 +116,17 @@ public abstract class ProcessingTile extends TileEntity implements ITickable {
  void requestDrops(World w,BlockPos p){
   if(dropped || pendingDrop || w==null || w.isRemote)return;
   pendingDrop=true; dropWorld=w; dropPos=p.toImmutable();
-  // During an external item-handler call, its caller has not yet received the
-  // remainder/extracted stack. Dropping this tile's contents now could duplicate
-  // items. Fail closed: discard stored contents on this rare reentrant break.
-  if(busy && handlerCall)dropUnsafe=true;
+  // Handler mutations are committed before markDirty can invoke world callbacks.
+  // Defer the drop until the operation finishes, then drop the committed remainder;
+  // the caller still receives its exact insertion remainder/extracted stack.
   if(!busy)flushDrops();
  }
  private void flushDrops(){
   if(!pendingDrop || dropped)return;
   World w=dropWorld; BlockPos p=dropPos;
-  ItemStack[] saved=dropUnsafe?new ItemStack[0]:new ItemStack[]{slots[0],slots[1],slots[2]};
+  ItemStack[] saved=new ItemStack[]{slots[0],slots[1],slots[2]};
   slots[0]=slots[1]=slots[2]=ItemStack.EMPTY; energy=0;progress=0;
-  pendingDrop=false; dropped=true;dropUnsafe=false;dropWorld=null;dropPos=null;
+  pendingDrop=false; dropped=true;dropWorld=null;dropPos=null;
   for(ItemStack s:saved)if(s!=null && !s.isEmpty())w.spawnEntity(new EntityItem(w,p.getX()+0.5,p.getY()+0.5,p.getZ()+0.5,s));
  }
  @Override public boolean hasCapability(Capability<?> cap,@Nullable EnumFacing side){return cap==CapabilityEnergy.ENERGY || cap==CapabilityItemHandler.ITEM_HANDLER_CAPABILITY || super.hasCapability(cap,side);}
