@@ -14,6 +14,7 @@ public final class WirelessEnergyTest {
         testSimulationAndInvalidInputs();
         testReentrancyGuard();
         testAmbiguousReceiverFailureIsConservative();
+        testCanReceiveFailureAfterEarlierTransfer();
         System.out.println("WirelessEnergyTest: all tests passed");
     }
 
@@ -85,6 +86,41 @@ public final class WirelessEnergyTest {
         check(later.stored == 0, "later endpoints must not cause an unsafe retry");
     }
 
+    private static void testCanReceiveFailureAfterEarlierTransfer() {
+        final FakeEndpoint first = new FakeEndpoint(1, 0, 0, 4);
+        final FakeEndpoint brokenSimulation = new FakeEndpoint(2, 0, 0, 100);
+        brokenSimulation.onCanReceive = new Runnable() {
+            @Override public void run() { brokenSimulation.probeMutations++; }
+        };
+        brokenSimulation.throwFromCanReceive = true;
+        final FakeEndpoint lastSimulation = new FakeEndpoint(3, 0, 0, 100);
+        int simulated = WirelessEnergy.transferForTest(0, 0, 0, 10, 16, true,
+                Arrays.<WirelessEnergy.Endpoint>asList(first, brokenSimulation, lastSimulation));
+        check(simulated == 10, "simulation should skip failed canReceive and continue");
+        check(first.stored == 0 && brokenSimulation.stored == 0 && lastSimulation.stored == 0,
+                "canReceive simulation must not store energy");
+        check(lastSimulation.calls == 1, "simulation should continue after canReceive failure");
+        check(brokenSimulation.probeMutations == 1, "failed simulation probe was invoked");
+
+        final FakeEndpoint actualFirst = new FakeEndpoint(1, 0, 0, 4);
+        final FakeEndpoint brokenActual = new FakeEndpoint(2, 0, 0, 100);
+        brokenActual.onCanReceive = new Runnable() {
+            @Override public void run() { brokenActual.stored += 2; }
+        };
+        brokenActual.throwFromCanReceive = true;
+        final FakeEndpoint actualLast = new FakeEndpoint(3, 0, 0, 100);
+        final int sourceBefore = 20;
+        int moved = WirelessEnergy.transferForTest(0, 0, 0, 10, 16, false,
+                Arrays.<WirelessEnergy.Endpoint>asList(actualFirst, brokenActual, actualLast));
+        int sourceAfter = sourceBefore - moved;
+        check(moved == 10, "real canReceive failure must consume the entire budget");
+        check(actualFirst.stored == 4, "earlier successful transfer must be retained");
+        check(brokenActual.stored == 2, "ambiguous canReceive mutation must be retained");
+        check(actualLast.calls == 0, "later endpoints must not run after real callback failure");
+        check(sourceAfter + actualFirst.stored + brokenActual.stored + actualLast.stored <= sourceBefore,
+                "ambiguous canReceive failure must not duplicate energy");
+    }
+
     private static void check(boolean condition, String message) {
         if (!condition) throw new AssertionError(message);
     }
@@ -95,6 +131,9 @@ public final class WirelessEnergyTest {
         private int stored;
         private int calls;
         private boolean throwAfterAccept;
+        private boolean throwFromCanReceive;
+        private int probeMutations;
+        private Runnable onCanReceive;
         private Runnable onReceive;
 
         FakeEndpoint(int x, int y, int z, int capacity) {
@@ -108,7 +147,11 @@ public final class WirelessEnergyTest {
         @Override public int x() { return x; }
         @Override public int y() { return y; }
         @Override public int z() { return z; }
-        @Override public boolean canReceive() { return stored < capacity; }
+        @Override public boolean canReceive() {
+            if (onCanReceive != null) onCanReceive.run();
+            if (throwFromCanReceive) throw new IllegalStateException("simulated canReceive failure");
+            return stored < capacity;
+        }
         @Override public int receive(int amount, boolean simulate) {
             calls++;
             if (onReceive != null) onReceive.run();
