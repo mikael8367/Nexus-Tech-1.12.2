@@ -126,25 +126,18 @@ final class EnergyNetwork {
                         // Inspect every face because input and output may be sided.
                         // Conservatively let such endpoints pull, rather than push to them.
                         if (batterySource && exposesExtraction(tile)) continue;
-                        int accepted;
-                        try {
-                            accepted = receiver.receiveEnergy(amount - moved, simulate);
-                        } catch (RuntimeException error) {
-                            endpoints.add(next);
-                            logEndpointFailure(next, error);
-                            // The endpoint may have accepted FE before throwing, so an
-                            // actual transfer cannot safely refund any of this offer.
-                            // Simulation has no real budget to debit.
-                            if (!simulate) return amount;
-                            continue;
-                        }
+                        int accepted = receiver.receiveEnergy(amount - moved, simulate);
                         accepted = Math.max(0, Math.min(amount - moved, accepted));
                         if (accepted > 0) { moved += accepted; endpoints.add(next); }
                     } catch (RuntimeException error) {
-                        // A throwing endpoint may have mutated without reporting how much.
-                        // Skip its other faces; completed transfers remain accounted for.
+                        // Any endpoint callback (capability lookup, probes, or receive) may
+                        // have mutated before throwing. On a real push, reserve the entire
+                        // original offer: the accepted amount is unknowable, and refunding
+                        // any part could duplicate FE. Stop before touching another endpoint.
+                        // Simulation has no local source budget to debit.
                         endpoints.add(next);
                         logEndpointFailure(next, error);
+                        if (!simulate) return amount;
                     }
                     if (moved >= amount) break;
                 }
