@@ -190,7 +190,7 @@ if(available > 0){
 energyTransfer = true;
 energy -= available;
 markDirty();
-int moved = 0;
+int moved = available;
 try{moved = WirelessEnergy.send(world,pos,available,WirelessEnergy.MAX_DISTANCE,false);}
 finally{energy += available - moved;markDirty();energyTransfer = false;}
 }
@@ -201,7 +201,7 @@ if(available > 0){
 energyTransfer = true;
 energy -= available;
 markDirty();
-int moved = 0;
+int moved = available;
 try{
 moved = EnergyNetwork.send(world,pos,pos,available,false,kind == Kind.BATTERY);
 }finally{
