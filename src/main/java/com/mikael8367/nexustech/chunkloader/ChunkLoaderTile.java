@@ -53,7 +53,6 @@ public class ChunkLoaderTile extends TileEntity {
         super.onChunkUnload();
     }
 
-    @Override public void onBlock破() { }
 
     public void release() {
         if (world != null && !world.isRemote) ChunkLoaderManager.detach(this, true);
