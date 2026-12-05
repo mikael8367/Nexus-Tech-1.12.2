@@ -14,6 +14,13 @@ public final class MachineContainer extends Container {
     private final int[] last = { Integer.MIN_VALUE, Integer.MIN_VALUE, Integer.MIN_VALUE, Integer.MIN_VALUE };
     private int petroleumAmount;
     private int lastPetroleumAmount = Integer.MIN_VALUE;
+    public static boolean blockMatchesTile(net.minecraft.block.Block block, MachineTile tile) {
+        if (block == null || tile == null) return false;
+        if (block instanceof MachineBlock) return ((MachineBlock) block).kind == tile.kind;
+        return block instanceof CosmicEnergyMachineBlock
+                && ((CosmicEnergyMachineBlock) block).machineKind() == tile.kind;
+    }
+
     public MachineContainer(InventoryPlayer player, MachineTile tile) {
         this.tile = tile;
         boolean physicalOilWell = tile instanceof OilWellTile;
@@ -49,8 +56,7 @@ public final class MachineContainer extends Container {
         return player != null && tile.getWorld() != null && player.world == tile.getWorld()
                 && !tile.isInvalid() && tile.getWorld().isBlockLoaded(tile.getPos())
                 && tile.getWorld().getTileEntity(tile.getPos()) == tile
-                && tile.getWorld().getBlockState(tile.getPos()).getBlock() instanceof MachineBlock
-                && ((MachineBlock) tile.getWorld().getBlockState(tile.getPos()).getBlock()).kind == tile.kind
+                && blockMatchesTile(tile.getWorld().getBlockState(tile.getPos()).getBlock(), tile)
                 && tile.kind != MachineTile.Kind.CABLE
                 && player.getDistanceSq(tile.getPos().getX() + .5, tile.getPos().getY() + .5, tile.getPos().getZ() + .5) <= 64.0;
     }
