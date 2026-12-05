@@ -23,7 +23,12 @@ public final class NexusPetroleum {
             .setTemperature(300)
             .setColor(0xFF352719);
 
-    public static final Block FLUID_BLOCK = createBlock();
+    /*
+     * Do not instantiate BlockFluidClassic in a static field initializer.
+     * Its constructor creates a FluidStack and Forge rejects that stack until
+     * PETROLEUM has been registered in FluidRegistry.
+     */
+    public static BlockFluidClassic FLUID_BLOCK;
     private static boolean registered;
 
     private NexusPetroleum() { }
@@ -35,9 +40,10 @@ public final class NexusPetroleum {
                 .setCreativeTab(NexusTech.CREATIVE_TAB);
     }
 
-    /** Must run during pre-initialization, before Forge registry events. */
+    /** Register the fluid before constructing its block; called during pre-initialization. */
     public static synchronized void register() {
         if (registered) return;
+
         Fluid existing = FluidRegistry.getFluid(NAME);
         if (existing != null && existing != PETROLEUM) {
             throw new IllegalStateException("Fluid registry name already occupied: " + NAME);
@@ -48,6 +54,10 @@ public final class NexusPetroleum {
         if (!FluidRegistry.addBucketForFluid(PETROLEUM)) {
             throw new IllegalStateException("Could not register universal bucket for: " + NAME);
         }
+
+        // BlockFluidClassic constructs a FluidStack internally, so this must
+        // happen strictly after FluidRegistry.registerFluid above.
+        FLUID_BLOCK = createBlock();
         registered = true;
     }
 
