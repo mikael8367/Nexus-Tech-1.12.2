@@ -14,6 +14,7 @@ public final class WirelessEnergyTest {
         testSimulationAndInvalidInputs();
         testReentrancyGuard();
         testAmbiguousReceiverFailureIsConservative();
+        testNegativeReceiverResponseIsConservative();
         testCanReceiveFailureAfterEarlierTransfer();
         System.out.println("WirelessEnergyTest: all tests passed");
     }
@@ -86,6 +87,18 @@ public final class WirelessEnergyTest {
         check(later.stored == 0, "later endpoints must not cause an unsafe retry");
     }
 
+    private static void testNegativeReceiverResponseIsConservative() {
+        final FakeEndpoint broken = new FakeEndpoint(1, 0, 0, 100);
+        broken.negativeAfterAccept = true;
+        FakeEndpoint later = new FakeEndpoint(2, 0, 0, 100);
+        int moved = WirelessEnergy.transferForTest(0, 0, 0, 10, 16, false,
+                Arrays.<WirelessEnergy.Endpoint>asList(broken, later));
+        check(moved == 10, "negative actual response must consume the reserved source budget");
+        check(broken.stored == 10, "negative receiver may have mutated before responding");
+        check(later.stored == 0 && later.calls == 0,
+                "later endpoints must not receive after an ambiguous negative response");
+    }
+
     private static void testCanReceiveFailureAfterEarlierTransfer() {
         final FakeEndpoint first = new FakeEndpoint(1, 0, 0, 4);
         final FakeEndpoint brokenSimulation = new FakeEndpoint(2, 0, 0, 100);
@@ -131,6 +144,7 @@ public final class WirelessEnergyTest {
         private int stored;
         private int calls;
         private boolean throwAfterAccept;
+        private boolean negativeAfterAccept;
         private boolean throwFromCanReceive;
         private int probeMutations;
         private Runnable onCanReceive;
@@ -158,6 +172,7 @@ public final class WirelessEnergyTest {
             int accepted = Math.min(amount, capacity - stored);
             if (!simulate) stored += accepted;
             if (throwAfterAccept) throw new IllegalStateException("simulated ambiguous mutation");
+            if (negativeAfterAccept) return -1;
             return accepted;
         }
     }
