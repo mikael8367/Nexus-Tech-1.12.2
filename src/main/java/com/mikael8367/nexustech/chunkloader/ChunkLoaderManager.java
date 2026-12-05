@@ -52,6 +52,7 @@ public final class ChunkLoaderManager {
 
     static void attach(ChunkLoaderTile tile) {
         if (tile.getWorld() == null || tile.getWorld().isRemote) return;
+        if (tile.getSelectedCount() == 0) { detach(tile, true); return; }
         String key = key(tile.getWorld(), tile.getPos());
         ForgeChunkManager.Ticket ticket = TICKETS.get(key);
         if (ticket == null) {
