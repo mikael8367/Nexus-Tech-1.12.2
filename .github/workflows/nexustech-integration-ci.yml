@@ -38,7 +38,7 @@ jobs:
         with:
           python-version: '3.x'
       - name: Build and run Gradle checks
-        run: ./gradlew --no-daemon --max-workers=2 --stacktrace clean check
+        run: bash ./gradlew --no-daemon --max-workers=2 --stacktrace clean check
       - name: Run asset and model validation
         shell: bash
         run: |
