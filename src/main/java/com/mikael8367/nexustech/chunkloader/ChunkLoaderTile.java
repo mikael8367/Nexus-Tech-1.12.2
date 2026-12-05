@@ -9,6 +9,8 @@ import net.minecraft.nbt.NBTTagList;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.network.NetworkManager;
+import net.minecraft.network.play.server.SPacketUpdateTileEntity;
 import net.minecraftforge.common.util.Constants;
 
 /** Persistent state for a Nexus Tech chunk loader. All mutations are server-side. */
@@ -39,12 +41,13 @@ public class ChunkLoaderTile extends TileEntity {
         selectedChunks.add(key);
         ChunkLoaderManager.syncTicket(this);
         markDirty();
+        world.notifyBlockUpdate(pos, world.getBlockState(pos), world.getBlockState(pos), 3);
         return true;
     }
 
     @Override public void onLoad() {
         super.onLoad();
-        if (world != null && !world.isRemote) ChunkLoaderManager.attach(this);
+        if (world != null && !world.isRemote && !selectedChunks.isEmpty()) ChunkLoaderManager.attach(this);
     }
 
     @Override public void onChunkUnload() {
@@ -56,6 +59,14 @@ public class ChunkLoaderTile extends TileEntity {
     public void release() {
         if (world != null && !world.isRemote) ChunkLoaderManager.detach(this, true);
     }
+
+    @Override public NBTTagCompound getUpdateTag() { return writeToNBT(new NBTTagCompound()); }
+
+    @Override public void handleUpdateTag(NBTTagCompound tag) { readFromNBT(tag); }
+
+    @Override public SPacketUpdateTileEntity getUpdatePacket() { return new SPacketUpdateTileEntity(pos, 1, getUpdateTag()); }
+
+    @Override public void onDataPacket(NetworkManager net, SPacketUpdateTileEntity packet) { readFromNBT(packet.getNbtCompound()); }
 
     @Override public NBTTagCompound writeToNBT(NBTTagCompound tag) {
         super.writeToNBT(tag);
