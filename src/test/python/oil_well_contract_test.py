@@ -32,6 +32,15 @@ class OilWellContractTest(unittest.TestCase):
         self.assertIn("FluidUtil.tryFillContainer", well)
         self.assertIn("dropStoredPetroleum()", well)
 
+    def test_bucket_output_failure_rolls_back_fluid_without_consuming_container(self):
+        well = self.read("src/main/java/com/mikael8367/nexustech/OilWellTile.java")
+        self.assertIn("if (!player.world.spawnEntity(drop))", well)
+        self.assertIn("petroleum.fill(new FluidStack(NexusPetroleum.PETROLEUM, BUCKET_AMOUNT), true)", well)
+        self.assertIn("if (restored != BUCKET_AMOUNT)", well)
+        self.assertIn("held.shrink(1);", well)
+        self.assertLess(well.index("if (!player.world.spawnEntity(drop))"),
+                        well.index("held.shrink(1);", well.index("if (!player.world.spawnEntity(drop))")))
+
     def test_assets(self):
         for relative in (
             "blockstates/oil_extractor.json",
