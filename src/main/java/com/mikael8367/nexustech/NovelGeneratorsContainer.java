@@ -3,14 +3,16 @@ package com.mikael8367.nexustech;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.InventoryPlayer;
 import net.minecraft.inventory.Container;
+import net.minecraft.inventory.IContainerListener;
 import net.minecraft.inventory.Slot;
 import net.minecraft.item.ItemStack;
 import net.minecraftforge.items.SlotItemHandler;
+import com.mikael8367.nexustech.NovelGeneratorsTile.GeneratorTile;
 
     public final class NovelGeneratorsContainer extends Container {
         final GeneratorTile tile;
         private final int[] last = { Integer.MIN_VALUE, Integer.MIN_VALUE };
-        public NovelContainer(InventoryPlayer player, GeneratorTile tile) {
+        public NovelGeneratorsContainer(InventoryPlayer player, GeneratorTile tile) {
             this.tile = tile;
             if (tile.type.fuel != null) addSlotToContainer(new SlotItemHandler(tile.inventory, 0, 80, 35));
             for (int row = 0; row < 3; row++) for (int col = 0; col < 9; col++)
