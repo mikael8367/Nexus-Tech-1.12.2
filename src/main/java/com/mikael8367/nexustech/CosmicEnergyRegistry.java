@@ -18,17 +18,16 @@ public final class CosmicEnergyRegistry {
     public static final CosmicEnergyMachineBlock DIMENSIONAL = new CosmicEnergyMachineBlock("dimensional_reactor", CosmicEnergyMachineBlock.Type.DIMENSIONAL);
     public static final CosmicEnergyMachineBlock DARK_MATTER = new CosmicEnergyMachineBlock("dark_matter_generator", CosmicEnergyMachineBlock.Type.DARK_MATTER);
     public static final CosmicEnergyMachineBlock COSMIC = new CosmicEnergyMachineBlock("cosmic_reactor", CosmicEnergyMachineBlock.Type.COSMIC);
-    public static final CosmicEnergyMachineBlock[] BLOCKS = { STELLAR, SINGULARITY, QUANTUM, DIMENSIONAL, DARK_MATTER, COSMIC };
+    // These three legacy IDs already belong to ModRegistry and remain there for old worlds.
+    // Register only the three unique cosmic IDs here to prevent duplicate Forge registry entries.
+    public static final CosmicEnergyMachineBlock[] BLOCKS = { QUANTUM, DIMENSIONAL, COSMIC };
 
     private CosmicEnergyRegistry() { }
 
     @SubscribeEvent public static void registerBlocks(RegistryEvent.Register<Block> event) {
         for (Block block : BLOCKS) event.getRegistry().register(block);
-        GameRegistry.registerTileEntity(CosmicEnergyTile.StellarCollector.class, id("stellar_collector"));
-        GameRegistry.registerTileEntity(CosmicEnergyTile.SingularityGenerator.class, id("singularity_generator"));
         GameRegistry.registerTileEntity(CosmicEnergyTile.QuantumReactor.class, id("quantum_reactor"));
         GameRegistry.registerTileEntity(CosmicEnergyTile.DimensionalReactor.class, id("dimensional_reactor"));
-        GameRegistry.registerTileEntity(CosmicEnergyTile.DarkMatterGenerator.class, id("dark_matter_generator"));
         GameRegistry.registerTileEntity(CosmicEnergyTile.CosmicReactor.class, id("cosmic_reactor"));
     }
 
