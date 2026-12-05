@@ -1,7 +1,9 @@
 package com.mikael8367.nexustech.chunkloader;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
@@ -12,12 +14,13 @@ import net.minecraftforge.common.ForgeChunkManager;
 import net.minecraftforge.fml.common.FMLLog;
 import com.mikael8367.nexustech.NexusTech;
 
-/** Forge ticket lifecycle and crash/restart recovery for Nexus Tech chunk loaders. */
+/** Owns one Forge ticket per loader and restores it from Forge's saved ticket data. */
 public final class ChunkLoaderManager {
     private static final String DATA_X = "NexusX";
     private static final String DATA_Y = "NexusY";
     private static final String DATA_Z = "NexusZ";
     private static final String DATA_CHUNKS = "NexusChunks";
+    private static final Map<String, ForgeChunkManager.Ticket> TICKETS = new HashMap<String, ForgeChunkManager.Ticket>();
 
     private ChunkLoaderManager() { }
 
@@ -31,15 +34,16 @@ public final class ChunkLoaderManager {
                         continue;
                     }
                     BlockPos controller = new BlockPos(data.getInteger(DATA_X), data.getInteger(DATA_Y), data.getInteger(DATA_Z));
-                    if (!world.isBlockLoaded(controller) || !(world.getTileEntity(controller) instanceof ChunkLoaderTile)) {
+                    NBTTagCompound chunks = data.getCompoundTag(DATA_CHUNKS);
+                    int count = Math.min(Math.max(0, chunks.getInteger("Count")), ChunkLoaderTile.MAX_SELECTED_CHUNKS);
+                    if (count == 0) {
                         ForgeChunkManager.releaseTicket(ticket);
                         continue;
                     }
-                    NBTTagCompound chunks = data.getCompoundTag(DATA_CHUNKS);
-                    int count = Math.min(chunks.getInteger("Count"), ChunkLoaderTile.MAX_SELECTED_CHUNKS);
+                    TICKETS.put(key(world, controller), ticket);
                     for (int i = 0; i < count; i++) {
-                        String key = "C" + i;
-                        if (chunks.hasKey(key)) ForgeChunkManager.forceChunk(ticket, ChunkPos.fromLong(chunks.getLong(key)));
+                        String entry = "C" + i;
+                        if (chunks.hasKey(entry)) ForgeChunkManager.forceChunk(ticket, ChunkPos.fromLong(chunks.getLong(entry)));
                     }
                 }
             }
@@ -48,37 +52,53 @@ public final class ChunkLoaderManager {
 
     static void attach(ChunkLoaderTile tile) {
         if (tile.getWorld() == null || tile.getWorld().isRemote) return;
-        ForgeChunkManager.Ticket ticket = ForgeChunkManager.requestTicket(NexusTech.INSTANCE, tile.getWorld(), ForgeChunkManager.Type.NORMAL);
+        String key = key(tile.getWorld(), tile.getPos());
+        ForgeChunkManager.Ticket ticket = TICKETS.get(key);
         if (ticket == null) {
-            FMLLog.warning("[Nexus Tech] No Forge chunk-loading ticket available for chunk loader at {}", tile.getPos());
-            return;
+            ticket = ForgeChunkManager.requestTicket(NexusTech.INSTANCE, tile.getWorld(), ForgeChunkManager.Type.NORMAL);
+            if (ticket == null) {
+                FMLLog.warning("[Nexus Tech] Forge refused a chunk-loading ticket at {}", tile.getPos());
+                return;
+            }
+            TICKETS.put(key, ticket);
         }
-        writeTicketData(ticket, tile);
-        for (Long key : tile.getSelectedChunks()) ForgeChunkManager.forceChunk(ticket, ChunkPos.fromLong(key.longValue()));
+        updateTicket(ticket, tile);
     }
 
     static void syncTicket(ChunkLoaderTile tile) {
-        // Forge persists ticket data with the world. Existing tickets are re-bound by the callback.
+        if (tile.getWorld() == null || tile.getWorld().isRemote) return;
         attach(tile);
     }
 
     static void detach(ChunkLoaderTile tile, boolean release) {
-        // Forge owns ticket persistence; detach is intentionally conservative. A ticket is released
-        // by block removal through the tile's explicit release path in the GUI/network integration.
+        if (tile.getWorld() == null || tile.getWorld().isRemote) return;
+        String key = key(tile.getWorld(), tile.getPos());
+        ForgeChunkManager.Ticket ticket = TICKETS.remove(key);
+        if (release && ticket != null) ForgeChunkManager.releaseTicket(ticket);
     }
 
-    private static void writeTicketData(ForgeChunkManager.Ticket ticket, ChunkLoaderTile tile) {
+    private static void updateTicket(ForgeChunkManager.Ticket ticket, ChunkLoaderTile tile) {
         NBTTagCompound data = ticket.getModData();
         data.setInteger(DATA_X, tile.getPos().getX());
         data.setInteger(DATA_Y, tile.getPos().getY());
         data.setInteger(DATA_Z, tile.getPos().getZ());
         NBTTagCompound chunks = new NBTTagCompound();
         int i = 0;
-        for (Long key : tile.getSelectedChunks()) {
+        for (Long packed : tile.getSelectedChunks()) {
             if (i >= ChunkLoaderTile.MAX_SELECTED_CHUNKS) break;
-            chunks.setLong("C" + i++, key.longValue());
+            ChunkPos pos = ChunkPos.fromLong(packed.longValue());
+            chunks.setLong("C" + i++, ChunkPos.asLong(pos.x, pos.z));
         }
         chunks.setInteger("Count", i);
         data.setTag(DATA_CHUNKS, chunks);
+        for (ChunkPos forced : ticket.getChunkList()) ForgeChunkManager.unforceChunk(ticket, forced);
+        for (Long packed : tile.getSelectedChunks()) {
+            if (ticket.getChunkList().size() >= ChunkLoaderTile.MAX_SELECTED_CHUNKS) break;
+            ForgeChunkManager.forceChunk(ticket, ChunkPos.fromLong(packed.longValue()));
+        }
+    }
+
+    private static String key(World world, BlockPos pos) {
+        return world.provider.getDimension() + ":" + pos.getX() + ":" + pos.getY() + ":" + pos.getZ();
     }
 }
