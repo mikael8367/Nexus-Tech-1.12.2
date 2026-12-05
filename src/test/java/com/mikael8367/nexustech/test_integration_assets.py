@@ -223,5 +223,39 @@ class IntegrationAssetsTest(unittest.TestCase):
         self.assertIn('dropStoredPetroleum()', block)
 
 
+    def test_block_and_tile_registry_ids_are_unique_across_legacy_and_cosmic_registries(self):
+        import re
+        legacy = (JAVA / 'ModRegistry.java').read_text(encoding='utf-8')
+        cosmic = (JAVA / 'CosmicEnergyRegistry.java').read_text(encoding='utf-8')
+        legacy_ids = set(re.findall(r'new MachineBlock\\("([^"]+)"', legacy))
+        cosmic_fields = dict(re.findall(
+            r'CosmicEnergyMachineBlock (\\w+) = new CosmicEnergyMachineBlock\\("([^"]+)"',
+            cosmic))
+        array = re.search(r'CosmicEnergyMachineBlock\\[\\] BLOCKS = \\{([^}]+)\\}', cosmic)
+        self.assertIsNotNone(array)
+        active_fields = re.findall(r'\\b([A-Z_]+)\\b', array.group(1))
+        active_cosmic_ids = [cosmic_fields[name] for name in active_fields]
+        self.assertEqual(len(active_cosmic_ids), len(set(active_cosmic_ids)))
+        self.assertFalse(legacy_ids.intersection(active_cosmic_ids),
+                         'a block registry name is registered by both registry owners')
+        tile_ids = re.findall(r'registerTileEntity\\([^,]+, id\\("([^"]+)"\\)\\)', legacy + '\\n' + cosmic)
+        duplicates = sorted({name for name in tile_ids if tile_ids.count(name) > 1})
+        self.assertFalse(duplicates, 'duplicate TileEntity registry IDs: ' + ', '.join(duplicates))
+        self.assertEqual(set(active_fields), {'QUANTUM', 'DIMENSIONAL', 'COSMIC'})
+
+    def test_cosmic_machine_gui_validates_matching_block_and_tile_on_both_sides(self):
+        block = (JAVA / 'CosmicEnergyMachineBlock.java').read_text(encoding='utf-8')
+        container = (JAVA / 'MachineContainer.java').read_text(encoding='utf-8')
+        server = (JAVA / 'MachineGuiHandler.java').read_text(encoding='utf-8')
+        client = (JAVA / 'ClientProxy.java').read_text(encoding='utf-8')
+        self.assertIn('machineKind()', block)
+        self.assertIn('block instanceof CosmicEnergyMachineBlock', container)
+        self.assertIn('((CosmicEnergyMachineBlock) block).machineKind() == tile.kind', container)
+        self.assertIn('MachineContainer.blockMatchesTile(', server)
+        self.assertIn('MachineContainer.blockMatchesTile(', client)
+        for kind in ('FUSION_REACTOR', 'END_GENERATOR', 'STEAM_TURBINE'):
+            self.assertIn('MachineTile.Kind.' + kind, block)
+
+
 if __name__ == '__main__':
     unittest.main()
