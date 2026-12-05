@@ -233,3 +233,6 @@ tile.nexustech.novel_kinetic_generator.name=Novo Gerador Cinético
 tile.nexustech.novel_radioactive_generator.name=Novo Gerador Radioativo
 tile.nexustech.oil_well.name=Poço de Petróleo
 tile.nexustech.quantum_reactor.name=Reator Quântico
+item.nexustech.bio_fuel.name=Biocombustível
+item.nexustech.radioactive_cell.name=Célula de Combustível Radioativo
+item.nexustech.kinetic_crank.name=Manivela Cinética
