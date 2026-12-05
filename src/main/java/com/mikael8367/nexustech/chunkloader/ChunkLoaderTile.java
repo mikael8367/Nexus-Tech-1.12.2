@@ -35,7 +35,6 @@ public class ChunkLoaderTile extends TileEntity {
             return true;
         }
         if (selectedChunks.size() >= MAX_SELECTED_CHUNKS) return false;
-        if (!world.isBlockLoaded(new BlockPos(chunkX << 4, 0, chunkZ << 4))) return false;
         if (owner == null) owner = player;
         selectedChunks.add(key);
         ChunkLoaderManager.syncTicket(this);
