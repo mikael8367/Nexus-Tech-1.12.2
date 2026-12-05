@@ -61,8 +61,16 @@ final class EnergyNetwork {
                 BlockPos current = queue.remove();
                 for (EnumFacing direction : EnumFacing.VALUES) {
                     BlockPos next = current.offset(direction);
-                    if (next.equals(excludedConsumer) || !world.isBlockLoaded(next)) continue;
-                    TileEntity tile = world.getTileEntity(next);
+                    if (next.equals(excludedConsumer)) continue;
+                    TileEntity tile;
+                    try {
+                        if (!world.isBlockLoaded(next)) continue;
+                        tile = world.getTileEntity(next);
+                    } catch (RuntimeException error) {
+                        // Keep credit for earlier known extractions; abort traversal.
+                        logEndpointFailure(next, error);
+                        return moved;
+                    }
                     if (tile instanceof MachineTile.Cable) {
                         if (cables.add(next)) queue.add(next);
                         continue;
@@ -108,8 +116,17 @@ final class EnergyNetwork {
                 BlockPos current = queue.remove();
                 for (EnumFacing direction : EnumFacing.VALUES) {
                     BlockPos next = current.offset(direction);
-                    if (next.equals(excludedSource) || !world.isBlockLoaded(next)) continue;
-                    TileEntity tile = world.getTileEntity(next);
+                    if (next.equals(excludedSource)) continue;
+                    TileEntity tile;
+                    try {
+                        if (!world.isBlockLoaded(next)) continue;
+                        tile = world.getTileEntity(next);
+                    } catch (RuntimeException error) {
+                        // The world callback may have side effects. Never refund an
+                        // unknown actual transfer; simulation has no source to debit.
+                        logEndpointFailure(next, error);
+                        return simulate ? moved : amount;
+                    }
                     if (tile instanceof MachineTile.Cable) {
                         if (cables.add(next)) queue.add(next);
                         continue;
@@ -127,6 +144,14 @@ final class EnergyNetwork {
                         // Conservatively let such endpoints pull, rather than push to them.
                         if (batterySource && exposesExtraction(tile)) continue;
                         int accepted = receiver.receiveEnergy(amount - moved, simulate);
+                        if (accepted < 0) {
+                            // A broken receiver may mutate before returning a negative
+                            // result. On a real transfer its acceptance is unknowable.
+                            endpoints.add(next);
+                            logEndpointFailure(next, new IllegalStateException(
+                                    "receiveEnergy returned negative value " + accepted));
+                            if (!simulate) return amount;
+                        }
                         accepted = Math.max(0, Math.min(amount - moved, accepted));
                         if (accepted > 0) { moved += accepted; endpoints.add(next); }
                     } catch (RuntimeException error) {
