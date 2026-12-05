@@ -236,3 +236,5 @@ tile.nexustech.quantum_reactor.name=Quantum Reactor
 item.nexustech.bio_fuel.name=Biofuel
 item.nexustech.radioactive_cell.name=Radioactive Fuel Cell
 item.nexustech.kinetic_crank.name=Kinetic Crank
+gui.nexustech.novel.fuel=Fuel
+gui.nexustech.novel.crank=Manual crank
