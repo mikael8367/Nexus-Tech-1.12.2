@@ -208,5 +208,18 @@ class IntegrationAssetsTest(unittest.TestCase):
         self.assertIn('catch (RuntimeException failure)', export)
 
 
+    def test_novel_generator_reserves_energy_before_external_receiver_callback(self):
+        generator = (JAVA / 'NovelGeneratorsTile.java').read_text(encoding='utf-8')
+        export = generator.split('private void exportEnergy()', 1)[1].split(
+            '/** A single manual crank stroke', 1)[0]
+        reserve = export.find('energy -= request;')
+        callback = export.find('receiver.receiveEnergy(request, false)')
+        self.assertGreaterEqual(reserve, 0, 'source FE must be reserved before calling foreign capabilities')
+        self.assertGreater(callback, reserve, 'reserve FE before invoking a third-party receiver')
+        self.assertIn('energy += request - accepted;', export, 'refund only the unaccepted portion')
+        self.assertIn('remaining -= request;', export, 'ambiguous callback failure must consume the reserved offer')
+        self.assertIn('catch (RuntimeException failure)', export)
+
+
 if __name__ == '__main__':
     unittest.main()
