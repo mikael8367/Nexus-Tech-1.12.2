@@ -26,8 +26,9 @@ class NexusEnergyTestSupport {
    private FakeWorld(){ super(null,null,null,null,false); }
    protected IChunkProvider createChunkProvider(){return null;}
    protected boolean isChunkLoaded(int x,int z,boolean a){return true;}
-   public boolean isBlockLoaded(BlockPos p){return !unloaded.contains(p);}
-   public TileEntity getTileEntity(BlockPos p){if(unloaded.contains(p)){forbiddenQueries++; throw new AssertionError("unloaded queried");} return tiles.get(p);}
+   BlockPos failPosition; boolean failLoaded;
+   public boolean isBlockLoaded(BlockPos p){if (failLoaded && p.equals(failPosition)) throw new IllegalStateException("test loaded lookup"); return !unloaded.contains(p);}
+   public TileEntity getTileEntity(BlockPos p){if (!failLoaded && p.equals(failPosition)) throw new IllegalStateException("test tile lookup"); if(unloaded.contains(p)){forbiddenQueries++; throw new AssertionError("unloaded queried");} return tiles.get(p);}
    void put(BlockPos p,TileEntity t){tiles.put(p,t);t.setPos(p);t.setWorld(this);}
  }
  static FakeWorld world(boolean remote) throws Exception {
