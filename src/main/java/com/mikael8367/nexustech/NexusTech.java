@@ -27,6 +27,7 @@ public class NexusTech {
 
     @Mod.EventHandler public void preInit(FMLPreInitializationEvent event) {
         NexusPetroleum.register();
+        com.mikael8367.nexustech.chunkloader.ChunkLoaderManager.register();
         ModRegistry.registerTiles();
         com.mikael8367.nexustech.digitalmine.DigitalMineRegistry.registerTiles();
         com.mikael8367.nexustech.ores.OreRegistry.registerWorldGenerator();
