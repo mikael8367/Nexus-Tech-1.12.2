@@ -13,6 +13,7 @@ import com.mikael8367.nexustech.experiment.tenmachines.ExperimentalRegistry;
 @Mod.EventBusSubscriber(modid = NexusTech.MODID)
 public final class ModRegistry {
     public static final BridgeBlock BRIDGE = new BridgeBlock();
+    public static final com.mikael8367.nexustech.chunkloader.ChunkLoaderBlock CHUNK_LOADER = new com.mikael8367.nexustech.chunkloader.ChunkLoaderBlock();
     public static final MachineBlock CABLE = new MachineBlock("energy_cable", MachineTile.Kind.CABLE);
     public static final MachineBlock SOLAR = new MachineBlock("solar_panel", MachineTile.Kind.SOLAR);
     public static final MachineBlock GENERATOR = new MachineBlock("coal_generator", MachineTile.Kind.GENERATOR);
@@ -55,15 +56,18 @@ public final class ModRegistry {
         for (Block block : BLOCKS) event.getRegistry().register(block);
         ExperimentalRegistry.registerBlocks(event.getRegistry());
         event.getRegistry().register(BRIDGE);
+        event.getRegistry().register(CHUNK_LOADER);
         event.getRegistry().register(NexusPetroleum.FLUID_BLOCK);
     }
     @SubscribeEvent public static void items(RegistryEvent.Register<Item> event) {
         for (Block block : BLOCKS) event.getRegistry().register(new ItemBlock(block).setRegistryName(block.getRegistryName()));
         ExperimentalRegistry.registerItems(event.getRegistry());
         event.getRegistry().register(new ItemBlock(BRIDGE).setRegistryName(BRIDGE.getRegistryName()));
+        event.getRegistry().register(new ItemBlock(CHUNK_LOADER).setRegistryName(CHUNK_LOADER.getRegistryName()));
     }
     public static void registerTiles() {
         GameRegistry.registerTileEntity(BridgeTile.class, id("storage_bridge"));
+        GameRegistry.registerTileEntity(com.mikael8367.nexustech.chunkloader.ChunkLoaderTile.class, id("chunk_loader"));
         ExperimentalRegistry.registerTiles();
         GameRegistry.registerTileEntity(MachineTile.Cable.class, id("energy_cable"));
         GameRegistry.registerTileEntity(MachineTile.Solar.class, id("solar_panel"));
