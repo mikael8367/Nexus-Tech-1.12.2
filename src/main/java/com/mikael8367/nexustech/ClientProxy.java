@@ -54,6 +54,7 @@ public class ClientProxy extends CommonProxy {
             return container.canInteractWith(player)
                     ? new ProcessingGui(player.inventory, (ProcessingTile)tile) : null;
         }
+        if (id == NexusTech.GUI_CHUNK_LOADER) return new com.mikael8367.nexustech.chunkloader.ChunkLoaderGui(pos);
         if (id == 1) {
             TileEntity bridge = world.getTileEntity(pos);
             return bridge instanceof BridgeTile ? new BridgeGui(player, (BridgeTile) bridge) : null;
