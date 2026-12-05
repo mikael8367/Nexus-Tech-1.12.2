@@ -14,6 +14,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraft.world.chunk.IChunkProvider;
 import net.minecraftforge.energy.CapabilityEnergy;
+import net.minecraftforge.fml.common.registry.GameRegistry;
 import sun.misc.Unsafe;
 
 /** Standalone checks; no external mods or live game are required. */
@@ -66,6 +67,7 @@ public final class BridgeDiagnosticsTest {
         check(block.getCreativeTabToDisplayOn() == NexusTech.CREATIVE_TAB, "creative tab");
         check(!block.isOpaqueCube(block.getDefaultState()) && !block.isFullCube(block.getDefaultState()), "partial model");
         check(block.getDefaultState().getLightOpacity() == 0, "does not block skylight");
+        GameRegistry.registerTileEntity(BridgeTile.class, new ResourceLocation(NexusTech.MODID, "storage_bridge_test"));
         BridgeTile tile = (BridgeTile)block.createTileEntity(world, block.getDefaultState());
         tile.setWorld(world);
         tile.setPos(origin);
