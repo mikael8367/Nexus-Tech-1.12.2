@@ -38,10 +38,6 @@ public class ClientProxy extends CommonProxy {
             ModelLoader.setCustomModelResourceLocation(fuel, 0, new ModelResourceLocation(fuel.getRegistryName(), "inventory"));
     }
     @Override public Object clientGui(int id, EntityPlayer player, World world, int x, int y, int z) {
-        if (id == com.mikael8367.nexustech.digitalmine.DigitalMineRegistry.GUI_ID)
-            return com.mikael8367.nexustech.digitalmine.DigitalMineClient.gui(id, player, world, x, y, z);
-        if (id == com.mikael8367.nexustech.nuclear.NuclearGuiHooks.GUI_ID)
-            return com.mikael8367.nexustech.nuclear.NuclearClient.gui(id, player, world, x, y, z);
         BlockPos pos = new BlockPos(x, y, z);
         if (!world.isBlockLoaded(pos)) return null;
         if (id == com.mikael8367.nexustech.digitalmine.DigitalMineRegistry.GUI_ID)
