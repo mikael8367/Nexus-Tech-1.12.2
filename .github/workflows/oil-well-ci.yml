@@ -1,9 +1,9 @@
 name: Oil Well CI
 on:
   push:
-    branches: [isolated/poco-petroleo-20261128]
+    branches: [main]
   pull_request:
-    branches: [isolated/poco-petroleo-20261128]
+    branches: [main]
   workflow_dispatch:
 jobs:
   test:
@@ -18,4 +18,4 @@ jobs:
         with:
           python-version: "3.x"
       - run: chmod +x gradlew && ./gradlew check
-      - run: python -m unittest discover -s src/test/python -v
+      - run: python src/test/python/oil_well_contract_test.py
