@@ -43,7 +43,7 @@ public class ChunkLoaderBlock extends Block {
         }
         player.sendMessage(new net.minecraft.util.text.TextComponentTranslation(
                 "message.nexustech.chunk_loader.status", loader.getSelectedCount(), ChunkLoaderTile.MAX_SELECTED_CHUNKS));
-        player.sendMessage(new net.minecraft.util.text.TextComponentTranslation("message.nexustech.chunk_loader.ui_unavailable"));
+        player.openGui(NexusTech.INSTANCE, NexusTech.GUI_CHUNK_LOADER, world, pos.getX(), pos.getY(), pos.getZ());
         return true;
     }
 
