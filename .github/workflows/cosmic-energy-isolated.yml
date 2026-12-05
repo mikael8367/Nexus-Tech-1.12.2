@@ -1,7 +1,7 @@
-name: Cosmic Energy isolated validation
+name: Cosmic Energy validation
 on:
   push:
-    branches: [isolated/energia-futurista-20261128]
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
@@ -31,7 +31,7 @@ jobs:
                    'dimensional_reactor', 'dark_matter_generator', 'cosmic_reactor']
           for name in names:
               for kind, path in [('blockstate', f'{root}/blockstates/{name}.json'),
-                                 ('block model', f'{root}/models/blocks/{name}.json'),
+                                 ('block model', f'{root}/models/block/{name}.json'),
                                  ('item model', f'{root}/models/item/{name}.json'),
                                  ('recipe', f'{root}/recipes/{name}.json')]:
                   assert os.path.isfile(path), f'missing {kind}: {name}'
