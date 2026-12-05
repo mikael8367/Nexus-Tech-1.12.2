@@ -40,6 +40,10 @@ public class ClientProxy extends CommonProxy {
     @Override public Object clientGui(int id, EntityPlayer player, World world, int x, int y, int z) {
         BlockPos pos = new BlockPos(x, y, z);
         if (!world.isBlockLoaded(pos)) return null;
+        if (id == com.mikael8367.nexustech.digitalmine.DigitalMineRegistry.GUI_ID)
+            return com.mikael8367.nexustech.digitalmine.DigitalMineClient.gui(id, player, world, x, y, z);
+        if (id == com.mikael8367.nexustech.nuclear.NuclearGuiHooks.GUI_ID)
+            return com.mikael8367.nexustech.nuclear.NuclearClient.gui(id, player, world, x, y, z);
         if (id == NexusTech.GUI_TEN_MACHINES) {
             TileEntity tile = world.getTileEntity(pos);
             if (!(tile instanceof ProcessingTile)
