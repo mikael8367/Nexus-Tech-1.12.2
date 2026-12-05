@@ -233,3 +233,6 @@ tile.nexustech.novel_kinetic_generator.name=Novel Kinetic Generator
 tile.nexustech.novel_radioactive_generator.name=Novel Radioactive Generator
 tile.nexustech.oil_well.name=Oil Well
 tile.nexustech.quantum_reactor.name=Quantum Reactor
+item.nexustech.bio_fuel.name=Biofuel
+item.nexustech.radioactive_cell.name=Radioactive Fuel Cell
+item.nexustech.kinetic_crank.name=Kinetic Crank
