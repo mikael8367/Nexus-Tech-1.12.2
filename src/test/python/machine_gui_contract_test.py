@@ -29,7 +29,9 @@ class MachineGuiContractTest(unittest.TestCase):
     def test_server_and_client_containers_validate_block_tile_pair_and_distance(self):
         container = text(JAVA / 'MachineContainer.java')
         for required in ('player.world == tile.getWorld()', 'tile.getWorld().getTileEntity(tile.getPos()) == tile',
-                         'instanceof MachineBlock', 'kind == tile.kind', '<= 64.0'):
+                         'blockMatchesTile(tile.getWorld().getBlockState(tile.getPos()).getBlock(), tile)',
+                         'block instanceof MachineBlock', 'block instanceof CosmicEnergyMachineBlock',
+                         'kind == tile.kind', '<= 64.0'):
             self.assertIn(required, container)
         handler = text(JAVA / 'MachineGuiHandler.java')
         self.assertIn('container.canInteractWith(player) ? container : null', handler)
