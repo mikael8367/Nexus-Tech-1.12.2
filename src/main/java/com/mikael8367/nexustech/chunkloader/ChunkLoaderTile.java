@@ -34,6 +34,7 @@ public class ChunkLoaderTile extends TileEntity {
             selectedChunks.remove(key);
             ChunkLoaderManager.syncTicket(this);
             markDirty();
+            world.notifyBlockUpdate(pos, world.getBlockState(pos), world.getBlockState(pos), 3);
             return true;
         }
         if (selectedChunks.size() >= MAX_SELECTED_CHUNKS) return false;
