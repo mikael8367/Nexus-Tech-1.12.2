@@ -25,6 +25,13 @@ public final class MachineGuiHandler implements IGuiHandler {
             ProcessingContainer container = new ProcessingContainer(player.inventory, (ProcessingTile)tile);
             return container.canInteractWith(player) ? container : null;
         }
+        if (id == NexusTech.GUI_CHUNK_LOADER) {
+            TileEntity tile = world.getTileEntity(pos);
+            if (!(tile instanceof com.mikael8367.nexustech.chunkloader.ChunkLoaderTile)) return null;
+            com.mikael8367.nexustech.chunkloader.ChunkLoaderContainer container =
+                    new com.mikael8367.nexustech.chunkloader.ChunkLoaderContainer(player, world, pos);
+            return container.canInteractWith(player) ? container : null;
+        }
         if (id == 1) {
             TileEntity bridge = world.getTileEntity(pos);
             if (!(bridge instanceof BridgeTile)) return null;
