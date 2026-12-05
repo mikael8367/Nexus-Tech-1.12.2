@@ -19,9 +19,12 @@ tile.nexustech.lava_generator.name=Lava Generator
 tile.lava_generator.name=Lava Generator
 
 
-tile.nexustech.storage_bridge.name=Nexus Diagnostic Cable
+tile.nexustech.storage_bridge.name=Nexus Storage Bridge
 gui.nexustech.bridge.title=ProjectE / SSN Bridge
 gui.nexustech.bridge.player=Player:
+gui.nexustech.bridge.ssn_network=SSN network:
+gui.nexustech.bridge.connected=connected
+gui.nexustech.bridge.disconnected=not connected
 gui.nexustech.bridge.down=Down
 gui.nexustech.bridge.up=Up
 gui.nexustech.bridge.north=North
@@ -49,7 +52,7 @@ gui.nexustech.bridge.pe_error=read error
 gui.nexustech.bridge.pe_unavailable=unavailable
 gui.nexustech.bridge.notice1=Diagnostics and reading only.
 gui.nexustech.bridge.notice2=Conversion and transfers unavailable.
-gui.nexustech.bridge.notice3=Adjacency does not prove connection.
+gui.nexustech.bridge.notice3=SSN membership is checked separately.
 tile.nexustech.wind_generator.name=Wind Generator
 tile.wind_generator.name=Wind Generator
 tile.nexustech.geothermal_generator.name=Geothermal Generator
