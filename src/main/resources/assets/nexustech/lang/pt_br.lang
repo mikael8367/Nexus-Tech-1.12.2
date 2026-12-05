@@ -216,4 +216,8 @@ nuclear.status.scram=PARADA DE SEGURANÇA
 nuclear.status.unformed=Estrutura inválida
 nuclear.status.on=Ligado
 nuclear.status.off=Desligado
-\ntile.nexustech.chunk_loader.name=Carregador de Chunks\nmessage.nexustech.chunk_loader.not_owner=Somente o proprietario pode configurar este carregador de chunks.\nmessage.nexustech.chunk_loader.status=Chunks selecionados: %1$s/%2$s\nmessage.nexustech.chunk_loader.limit=Voce pode selecionar no maximo %1$s chunks.\n
+
+tile.nexustech.chunk_loader.name=Carregador de Chunks
+message.nexustech.chunk_loader.not_owner=Somente o proprietario pode configurar este carregador de chunks.
+message.nexustech.chunk_loader.status=Chunks selecionados: %1$s/%2$s
+message.nexustech.chunk_loader.limit=Voce pode selecionar no maximo %1$s chunks.
