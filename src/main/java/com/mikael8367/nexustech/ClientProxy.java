@@ -28,6 +28,7 @@ public class ClientProxy extends CommonProxy {
         ExperimentalClientModels.registerModels();
         for (Block block : ModRegistry.BLOCKS) ModelLoader.setCustomModelResourceLocation(Item.getItemFromBlock(block), 0, new ModelResourceLocation(block.getRegistryName(), "inventory"));
         ModelLoader.setCustomModelResourceLocation(Item.getItemFromBlock(ModRegistry.BRIDGE), 0, new ModelResourceLocation(ModRegistry.BRIDGE.getRegistryName(), "inventory"));
+        ModelLoader.setCustomModelResourceLocation(Item.getItemFromBlock(ModRegistry.CHUNK_LOADER), 0, new ModelResourceLocation(ModRegistry.CHUNK_LOADER.getRegistryName(), "inventory"));
         ModelLoader.setCustomStateMapper(NexusPetroleum.FLUID_BLOCK, new StateMapperBase() {
             @Override
             protected ModelResourceLocation getModelResourceLocation(IBlockState state) {
