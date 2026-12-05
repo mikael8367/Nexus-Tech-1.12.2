@@ -26,9 +26,9 @@ public final class NuclearRegressionTest {
   }return c;
  }
  static class Receiver extends TileEntity {
-  int received,limit=Integer.MAX_VALUE; IEnergyStorage source; boolean reenter;
+  int received,limit=Integer.MAX_VALUE; IEnergyStorage source; boolean reenter,negativeAfterAccept;
   IEnergyStorage sink=new IEnergyStorage(){
-   public int receiveEnergy(int n,boolean sim){if(reenter)eq(source.extractEnergy(100,false),0,"reentrant pull");n=Math.min(n,limit);if(!sim)received+=n;return n;}
+   public int receiveEnergy(int n,boolean sim){if(reenter)eq(source.extractEnergy(100,false),0,"reentrant pull");n=Math.min(n,limit);if(!sim)received+=n;return negativeAfterAccept?-1:n;}
    public int extractEnergy(int n,boolean sim){return 0;}
    public int getEnergyStored(){return received;}public int getMaxEnergyStored(){return 100000;}
    public boolean canExtract(){return false;}public boolean canReceive(){return true;}
@@ -85,7 +85,18 @@ public final class NuclearRegressionTest {
   NuclearReactorTest.TestWorld z=NuclearReactorTest.world();NuclearController gone=build(z,p,f),claim=build(z,p2,f);gone.update();NuclearPart orphan=(NuclearPart)z.tiles.get(shared);z.tiles.remove(p);z.states.put(p,net.minecraft.init.Blocks.AIR.getDefaultState());
   eq(claim.validateStructure(),1,"missing old controller claimable when loaded");claim.update();ok(p2.equals(orphan.owner),"orphan claimed");
  }
+
+ static void negativeReceiverResponse()throws Exception{
+  NuclearReactorTest.TestWorld w=NuclearReactorTest.world();
+  NuclearController c=build(w,NuclearReactorTest.P,EnumFacing.NORTH);c.energy=1000;
+  Receiver bad=new Receiver();bad.limit=20;bad.negativeAfterAccept=true;
+  w.put(NuclearReactorTest.P.north(),net.minecraft.init.Blocks.STONE.getDefaultState(),bad);
+  c.update();
+  eq(bad.received,20,"receiver may mutate before returning a negative response");
+  eq(c.energy,600,"negative callback keeps the full 400 FE offer reserved");
+  ok(c.energy+bad.received<=1000,"negative response cannot duplicate reactor FE");
+ }
  public static void main(String[]args)throws Exception{
-  NuclearReactorTest.main(args);energy();items();ownership();System.out.println("NuclearRegressionTest: PASS");
+  NuclearReactorTest.main(args);energy();items();ownership();negativeReceiverResponse();System.out.println("NuclearRegressionTest: PASS");
  }
 }
