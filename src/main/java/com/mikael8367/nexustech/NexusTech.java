@@ -5,6 +5,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.SidedProxy;
 import net.minecraftforge.fml.common.event.FMLPreInitializationEvent;
+import net.minecraftforge.fml.common.event.FMLInitializationEvent;
 import net.minecraftforge.fml.common.network.NetworkRegistry;
 import net.minecraftforge.fluids.FluidRegistry;
 
@@ -27,7 +28,13 @@ public class NexusTech {
     @Mod.EventHandler public void preInit(FMLPreInitializationEvent event) {
         NexusPetroleum.register();
         ModRegistry.registerTiles();
+        com.mikael8367.nexustech.digitalmine.DigitalMineRegistry.registerTiles();
+        com.mikael8367.nexustech.ores.OreRegistry.registerWorldGenerator();
         net.minecraftforge.fml.common.registry.GameRegistry.registerWorldGenerator(new PetroleumWorldGen(), 0);
         NetworkRegistry.INSTANCE.registerGuiHandler(this, new MachineGuiHandler());
+    }
+
+    @Mod.EventHandler public void init(FMLInitializationEvent event) {
+        com.mikael8367.nexustech.ores.OreRegistry.init();
     }
 }
