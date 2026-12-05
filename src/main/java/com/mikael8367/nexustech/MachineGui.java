@@ -35,7 +35,7 @@ public final class MachineGui extends GuiContainer {
         if (tile.getWorld() != null && tile.getWorld().isBlockLoaded(tile.getPos())) {
             net.minecraft.block.Block block = tile.getWorld().getBlockState(tile.getPos()).getBlock();
             if (block instanceof CosmicEnergyMachineBlock)
-                return I18n.format("tile.nexustech." + block.getRegistryName().getPath() + ".name");
+                return I18n.format("tile.nexustech." + block.getRegistryName().getResourcePath() + ".name");
         }
         String key = "tile.nexustech." + tile.kind.name().toLowerCase(java.util.Locale.ROOT) + ".name";
         // These legacy registry IDs differ from their enum names.
