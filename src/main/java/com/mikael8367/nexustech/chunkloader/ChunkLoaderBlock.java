@@ -33,7 +33,12 @@ public class ChunkLoaderBlock extends Block {
 
     @Override public boolean onBlockActivated(World world, BlockPos pos, IBlockState state,
             EntityPlayer player, EnumHand hand, EnumFacing side, float hitX, float hitY, float hitZ) {
-        if (world.isRemote) return true;
+        if (world.isRemote) {
+            TileEntity tile = world.getTileEntity(pos);
+            if (tile instanceof ChunkLoaderTile && ((ChunkLoaderTile) tile).mayConfigure(player.getUniqueID()))
+                openClientGui(pos);
+            return true;
+        }
         TileEntity tile = world.getTileEntity(pos);
         if (!(tile instanceof ChunkLoaderTile)) return false;
         ChunkLoaderTile loader = (ChunkLoaderTile) tile;
@@ -43,8 +48,12 @@ public class ChunkLoaderBlock extends Block {
         }
         player.sendMessage(new net.minecraft.util.text.TextComponentTranslation(
                 "message.nexustech.chunk_loader.status", loader.getSelectedCount(), ChunkLoaderTile.MAX_SELECTED_CHUNKS));
-        player.openGui(NexusTech.INSTANCE, NexusTech.GUI_CHUNK_LOADER, world, pos.getX(), pos.getY(), pos.getZ());
         return true;
+    }
+
+    @net.minecraftforge.fml.relauncher.SideOnly(net.minecraftforge.fml.relauncher.Side.CLIENT)
+    private static void openClientGui(BlockPos pos) {
+        net.minecraft.client.Minecraft.getMinecraft().displayGuiScreen(new ChunkLoaderGui(pos));
     }
 
     @Override public void breakBlock(World world, BlockPos pos, IBlockState state) {
