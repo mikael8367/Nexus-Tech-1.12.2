@@ -177,5 +177,21 @@ class IntegrationAssetsTest(unittest.TestCase):
         self.assertNotIn('NuclearClient', server)
 
 
+    def test_chunk_loader_is_registered_and_restores_forced_chunks(self):
+        registry = (JAVA / 'ModRegistry.java').read_text(encoding='utf-8')
+        main = (JAVA / 'NexusTech.java').read_text(encoding='utf-8')
+        block = (JAVA / 'chunkloader' / 'ChunkLoaderBlock.java').read_text(encoding='utf-8')
+        tile = (JAVA / 'chunkloader' / 'ChunkLoaderTile.java').read_text(encoding='utf-8')
+        manager = (JAVA / 'chunkloader' / 'ChunkLoaderManager.java').read_text(encoding='utf-8')
+        self.assertIn('new ChunkLoaderBlock()', registry)
+        self.assertIn('event.getRegistry().register(CHUNK_LOADER)', registry)
+        self.assertIn('new ItemBlock(CHUNK_LOADER)', registry)
+        self.assertIn('registerTileEntity(ChunkLoaderTile.class', registry)
+        self.assertIn('ChunkLoaderManager.register()', main)
+        self.assertIn('createTileEntity(World world, IBlockState state)', block)
+        self.assertIn('MAX_SELECTED_CHUNKS = 16', tile)
+        self.assertIn('setForcedChunkLoadingCallback', manager)
+
+
 if __name__ == '__main__':
     unittest.main()
