@@ -114,7 +114,7 @@ public final class ChunkLoaderManager {
     }
 
     private static ChunkPos unpackChunk(long packed) {
-        return new ChunkPos((int)(packed >> 32), (int)packed);
+        return new ChunkPos((int)packed, (int)(packed >> 32));
     }
 
     private static String key(World world, BlockPos pos) {
