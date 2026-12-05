@@ -19,9 +19,12 @@ tile.nexustech.lava_generator.name=Gerador de Lava
 tile.lava_generator.name=Gerador de Lava
 
 
-tile.nexustech.storage_bridge.name=Cabo de Diagnostico Nexus
+tile.nexustech.storage_bridge.name=Cabo de Integração Nexus
 gui.nexustech.bridge.title=Ponte ProjectE / SSN
 gui.nexustech.bridge.player=Jogador:
+gui.nexustech.bridge.ssn_network=Rede SSN:
+gui.nexustech.bridge.connected=conectada
+gui.nexustech.bridge.disconnected=desconectada
 gui.nexustech.bridge.down=Abaixo
 gui.nexustech.bridge.up=Acima
 gui.nexustech.bridge.north=Norte
@@ -49,7 +52,7 @@ gui.nexustech.bridge.pe_error=erro de leitura
 gui.nexustech.bridge.pe_unavailable=indisponiveis
 gui.nexustech.bridge.notice1=Diagnostico e leitura somente.
 gui.nexustech.bridge.notice2=Conversao e transferencias indisponiveis.
-gui.nexustech.bridge.notice3=Adjacencia nao confirma conexao.
+gui.nexustech.bridge.notice3=O estado da rede SSN e verificado separadamente.
 tile.nexustech.wind_generator.name=Gerador Eólico
 tile.wind_generator.name=Gerador Eólico
 tile.nexustech.geothermal_generator.name=Gerador Geotérmico
