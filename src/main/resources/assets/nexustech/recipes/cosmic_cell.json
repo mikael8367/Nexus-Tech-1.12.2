@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": ["GNG", "EGE", "GBG"],
+  "key": {
+    "G": {"item": "minecraft:glowstone_dust"},
+    "N": {"item": "minecraft:nether_star"},
+    "E": {"item": "minecraft:ender_pearl"},
+    "B": {"item": "minecraft:glass_bottle"}
+  },
+  "result": {"item": "nexustech:cosmic_cell", "count": 1}
+}

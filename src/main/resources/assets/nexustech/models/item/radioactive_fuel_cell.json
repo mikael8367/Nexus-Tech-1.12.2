@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "nexustech:items/radioactive_fuel_cell"
+  }
+}

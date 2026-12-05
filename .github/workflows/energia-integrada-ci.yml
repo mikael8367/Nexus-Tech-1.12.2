@@ -1,0 +1,44 @@
+name: Energia integrada (isolada)
+on:
+  push:
+    branches: [isolated/energia-integrada-ci-20261128]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build-test-reobf:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "8"
+      - name: Verificar modelo do cabo
+        run: python3 src/test/python/energy_cable_model_test.py
+      - name: Testes, compilação e reobfuscação
+        run: bash ./gradlew --no-daemon --max-workers 2 allStandaloneSuites jar reobfJar
+      - name: Validar JAR e ids de ativos
+        run: |
+          python3 - <<'PY'
+          import glob, hashlib, json, zipfile
+          jars=glob.glob('build/libs/*.jar')
+          assert len(jars)==1, jars
+          with zipfile.ZipFile(jars[0]) as z:
+              assert z.testzip() is None
+              assert any(i.get('modid')=='nexustech' and i.get('mcversion')=='1.12.2' for i in json.loads(z.read('mcmod.info')))
+              for name in ['wireless_transmitter','ender_generator','end_generator','matter_cell','antimatter_cell','hydrogen_cell','steam_cell']:
+                  assert f'assets/nexustech/models/item/{name}.json' in z.namelist(), name
+              recipe_ids={n.rsplit('/',1)[-1][:-5] for n in z.namelist() if n.startswith('assets/nexustech/recipes/') and n.endswith('.json')}
+              assert 'ender_energy_generator' not in recipe_ids
+          print('JAR SHA256:',hashlib.sha256(open(jars[0],'rb').read()).hexdigest())
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nexus-tech-energia-integrada-1.12.2
+          path: build/libs/*.jar
+          if-no-files-found: error
+          retention-days: 7

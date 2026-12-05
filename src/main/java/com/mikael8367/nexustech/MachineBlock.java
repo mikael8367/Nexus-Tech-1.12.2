@@ -51,11 +51,42 @@ public final class MachineBlock extends Block {
             case CRUSHER: return new MachineTile.Crusher();
             case COMPRESSOR: return new MachineTile.Compressor();
             case LAVA_GENERATOR: return new MachineTile.LavaGenerator();
+            case WIND_GENERATOR: return new MachineTile.WindGenerator();
+            case GEOTHERMAL_GENERATOR: return new MachineTile.GeothermalGenerator();
+            case OIL_EXTRACTOR: return new OilWellTile();
+            case DIESEL_REFINERY: return new MachineTile.DieselRefinery();
+            case DIESEL_GENERATOR: return new MachineTile.DieselGenerator();
+            case WIRELESS_TRANSMITTER: return new MachineTile.WirelessTransmitter();
+            case CREATIVE_GENERATOR: return new SpecialMachineTileTypes.CreativeGenerator();
+            case ENDER_GENERATOR: return new SpecialMachineTileTypes.EnderGenerator();
+            case XP_GENERATOR: return new SpecialMachineTileTypes.XpGenerator();
+            case MATTER_GENERATOR: return new SpecialMachineTileTypes.MatterGenerator();
+            case ANTIMATTER_GENERATOR: return new SpecialMachineTileTypes.AntimatterGenerator();
+            case DIMENSIONAL_GENERATOR: return new SpecialMachineTileTypes.DimensionalGenerator();
+            case BIOMASS_GENERATOR: return new SpecialMachineTileTypes.BiomassGenerator();
+            case FUSION_REACTOR: return new SpecialMachineTileTypes.FusionReactor();
+            case HYDROGEN_GENERATOR: return new SpecialMachineTileTypes.HydrogenGenerator();
+            case STEAM_TURBINE: return new SpecialMachineTileTypes.SteamTurbine();
+            case END_GENERATOR: return new SpecialMachineTileTypes.EndGenerator();
+            case STELLAR_COLLECTOR: return new SpecialMachineTileTypes.StellarCollector();
+            case KINETIC_GENERATOR: return new SpecialMachineTileTypes.KineticGenerator();
+            case SINGULARITY_GENERATOR: return new SpecialMachineTileTypes.SingularityGenerator();
+            case QUANTUM_GENERATOR: return new SpecialMachineTileTypes.QuantumGenerator();
+            case DARK_MATTER_GENERATOR: return new SpecialMachineTileTypes.DarkMatterGenerator();
+            case RADIOACTIVE_GENERATOR: return new SpecialMachineTileTypes.RadioactiveGenerator();
+            case COSMIC_GENERATOR: return new SpecialMachineTileTypes.CosmicGenerator();
+            case ENERGY_INFUSER: return new MachineTile.EnergyInfuser();
+            case ENERGY_REGULATOR: return new MachineTile.EnergyRegulator();
+            case ENERGY_STABILIZER: return new MachineTile.EnergyStabilizer();
             default: throw new IllegalStateException();
         }
     }
     @Override public boolean onBlockActivated(World world, BlockPos pos, IBlockState state, EntityPlayer player, EnumHand hand, EnumFacing side, float x, float y, float z) {
         if (kind == MachineTile.Kind.CABLE) return false;
+        if (kind == MachineTile.Kind.OIL_EXTRACTOR) {
+            TileEntity tile = world.getTileEntity(pos);
+            if (tile instanceof OilWellTile && ((OilWellTile) tile).tryFillBucket(player, hand)) return true;
+        }
         if (!world.isRemote && world.getTileEntity(pos) instanceof MachineTile) player.openGui(NexusTech.INSTANCE, 0, world, pos.getX(), pos.getY(), pos.getZ());
         return true;
     }

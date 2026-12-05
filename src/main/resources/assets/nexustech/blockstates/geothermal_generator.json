@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "normal": {
+      "model": "nexustech:geothermal_generator"
+    }
+  }
+}

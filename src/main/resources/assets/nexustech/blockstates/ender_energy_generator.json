@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "normal": {
+      "model": "nexustech:ender_energy_generator"
+    }
+  }
+}

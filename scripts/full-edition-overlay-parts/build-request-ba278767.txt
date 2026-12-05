@@ -1,0 +1,1 @@
+Trigger validated full-edition JAR build for overlay from ba2787677ac5d1987f61aad01e4be937ae063ce9. No mod source changes.

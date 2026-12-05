@@ -130,10 +130,14 @@ final class EnergyNetwork {
                         accepted = Math.max(0, Math.min(amount - moved, accepted));
                         if (accepted > 0) { moved += accepted; endpoints.add(next); }
                     } catch (RuntimeException error) {
-                        // A throwing endpoint may have mutated without reporting how much.
-                        // Skip its other faces; completed transfers remain accounted for.
+                        // Any endpoint callback (capability lookup, probes, or receive) may
+                        // have mutated before throwing. On a real push, reserve the entire
+                        // original offer: the accepted amount is unknowable, and refunding
+                        // any part could duplicate FE. Stop before touching another endpoint.
+                        // Simulation has no local source budget to debit.
                         endpoints.add(next);
                         logEndpointFailure(next, error);
+                        if (!simulate) return amount;
                     }
                     if (moved >= amount) break;
                 }

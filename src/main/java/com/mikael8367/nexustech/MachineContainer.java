@@ -12,16 +12,23 @@ public final class MachineContainer extends Container {
     public final MachineTile tile;
     private final int machineSlots;
     private final int[] last = { Integer.MIN_VALUE, Integer.MIN_VALUE, Integer.MIN_VALUE, Integer.MIN_VALUE };
+    private int petroleumAmount;
+    private int lastPetroleumAmount = Integer.MIN_VALUE;
     public MachineContainer(InventoryPlayer player, MachineTile tile) {
         this.tile = tile;
-        if (tile.kind == MachineTile.Kind.GENERATOR) addSlotToContainer(new MachineSlot(tile, 0, 80, 35));
-        if (tile.kind == MachineTile.Kind.FURNACE || tile.kind == MachineTile.Kind.CRUSHER || tile.kind == MachineTile.Kind.COMPRESSOR || tile.kind == MachineTile.Kind.LAVA_GENERATOR) {
-            addSlotToContainer(new MachineSlot(tile, 0, 56, 17));
-            addSlotToContainer(new MachineSlot(tile, 1, 116, 35) {
+        boolean physicalOilWell = tile instanceof OilWellTile;
+        if (!physicalOilWell && tile.inventory.getSlots() > 0) {
+            if (tile.kind == MachineTile.Kind.GENERATOR) addSlotToContainer(new MachineSlot(tile, 0, 80, 35));
+            else addSlotToContainer(new MachineSlot(tile, 0, 56, 17));
+        }
+        if (!physicalOilWell && tile.inventory.getSlots() > 1) addSlotToContainer(new MachineSlot(tile, 1, 116, 35) {
+            @Override public boolean isItemValid(ItemStack stack) { return false; }
+        });
+        if (!physicalOilWell && tile.kind == MachineTile.Kind.DIESEL_REFINERY && tile.inventory.getSlots() > 2)
+            addSlotToContainer(new MachineSlot(tile, 2, 80, 53) {
                 @Override public boolean isItemValid(ItemStack stack) { return false; }
             });
-        }
-        machineSlots = tile.inventory.getSlots();
+        machineSlots = physicalOilWell ? 0 : tile.inventory.getSlots();
         for (int row = 0; row < 3; row++) for (int col = 0; col < 9; col++) addSlotToContainer(new Slot(player, col + row * 9 + 9, 8 + col * 18, 84 + row * 18));
         for (int col = 0; col < 9; col++) addSlotToContainer(new Slot(player, col, 8 + col * 18, 142));
     }
@@ -39,8 +46,12 @@ public final class MachineContainer extends Container {
         }
     }
     @Override public boolean canInteractWith(EntityPlayer player) {
-        return tile.getWorld() != null && !tile.isInvalid() && tile.getWorld().isBlockLoaded(tile.getPos())
+        return player != null && tile.getWorld() != null && player.world == tile.getWorld()
+                && !tile.isInvalid() && tile.getWorld().isBlockLoaded(tile.getPos())
                 && tile.getWorld().getTileEntity(tile.getPos()) == tile
+                && tile.getWorld().getBlockState(tile.getPos()).getBlock() instanceof MachineBlock
+                && ((MachineBlock) tile.getWorld().getBlockState(tile.getPos()).getBlock()).kind == tile.kind
+                && tile.kind != MachineTile.Kind.CABLE
                 && player.getDistanceSq(tile.getPos().getX() + .5, tile.getPos().getY() + .5, tile.getPos().getZ() + .5) <= 64.0;
     }
     private void sendField(IContainerListener listener, int field, int value) {
@@ -50,6 +61,11 @@ public final class MachineContainer extends Container {
     @Override public void addListener(IContainerListener listener) {
         super.addListener(listener);
         for (int i = 0; i < 4; i++) sendField(listener, i, tile.field(i));
+        if (tile instanceof OilWellTile) {
+            petroleumAmount = ((OilWellTile) tile).petroleumAmount();
+            listener.sendWindowProperty(this, 8, petroleumAmount);
+            lastPetroleumAmount = petroleumAmount;
+        }
     }
     @Override public void detectAndSendChanges() {
         super.detectAndSendChanges();
@@ -57,12 +73,22 @@ public final class MachineContainer extends Container {
             int value = tile.field(i);
             if (last[i] != value) { for (IContainerListener listener : listeners) sendField(listener, i, value); last[i] = value; }
         }
+        if (tile instanceof OilWellTile) {
+            int value = ((OilWellTile) tile).petroleumAmount();
+            if (lastPetroleumAmount != value) {
+                for (IContainerListener listener : listeners) listener.sendWindowProperty(this, 8, value);
+                petroleumAmount = value;
+                lastPetroleumAmount = value;
+            }
+        }
     }
     @Override public void updateProgressBar(int id, int value) {
+        if (id == 8) { if (tile instanceof OilWellTile) petroleumAmount = Math.max(0, Math.min(OilWellTile.PETROLEUM_CAPACITY, value)); return; }
         if (id < 0 || id >= 8) return;
         int index = id / 2, old = tile.field(index);
         tile.setField(index, (id & 1) == 0 ? (old & 0xffff0000) | (value & 0xffff) : (old & 0xffff) | ((value & 0xffff) << 16));
     }
+    public int petroleumAmount() { return petroleumAmount; }
     @Override public ItemStack transferStackInSlot(EntityPlayer player, int index) {
         if (index < 0 || index >= inventorySlots.size()) return ItemStack.EMPTY;
         Slot slot = inventorySlots.get(index);
