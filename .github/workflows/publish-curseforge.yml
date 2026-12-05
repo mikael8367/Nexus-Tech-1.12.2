@@ -53,7 +53,7 @@ jobs:
             exit 1
           fi
           if [[ "$VERSION" != '1.0' ]]; then
-            echo 'Somente a versão 1.0 está disponível na fonte fixada.' >&2
+            echo 'Somente a versão 1.0 está disponível no código atual da main.' >&2
             exit 1
           fi
       - name: Checkout dos scripts da execução
