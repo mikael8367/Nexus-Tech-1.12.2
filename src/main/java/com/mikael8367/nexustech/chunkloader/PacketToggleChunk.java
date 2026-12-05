@@ -30,8 +30,8 @@ public class PacketToggleChunk implements IMessage {
                     World world = player.getServerWorld();
                     BlockPos controller = new BlockPos(message.x, message.y, message.z);
                     if (!world.isBlockLoaded(controller) || player.getDistanceSq(controller) > 64.0D) return;
-                    if (Math.abs(message.chunkX - (controller.getX() >> 4)) > 4
-                            || Math.abs(message.chunkZ - (controller.getZ() >> 4)) > 4) return;
+                    if (Math.abs((long) message.chunkX - (controller.getX() >> 4)) > 4L
+                            || Math.abs((long) message.chunkZ - (controller.getZ() >> 4)) > 4L) return;
                     if (!(world.getTileEntity(controller) instanceof ChunkLoaderTile)) return;
                     ChunkLoaderTile tile = (ChunkLoaderTile) world.getTileEntity(controller);
                     boolean changed = tile.toggleChunk(message.chunkX, message.chunkZ, player.getUniqueID());
