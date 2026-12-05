@@ -209,5 +209,16 @@ class IntegrationAssetsTest(unittest.TestCase):
 
 
 
+    def test_oil_well_fluid_capability_is_petro_only_and_preserves_contents(self):
+        well = (JAVA / 'OilWellTile.java').read_text(encoding='utf-8')
+        block = (JAVA / 'MachineBlock.java').read_text(encoding='utf-8')
+        self.assertIn('CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY', well)
+        self.assertIn('canFillFluidType(FluidStack fluid)', well)
+        self.assertIn('canDrainFluidType(FluidStack fluid)', well)
+        self.assertIn('fluid.getFluid() == NexusPetroleum.PETROLEUM', well)
+        self.assertIn('FluidUtil.getFilledBucket(contents)', well)
+        self.assertIn('dropStoredPetroleum()', block)
+
+
 if __name__ == '__main__':
     unittest.main()
