@@ -35,6 +35,7 @@ public final class BridgeGui extends GuiContainer {
             int value = bridge.getValue(i);
             fontRenderer.drawString(text(SIDES[i]) + ": " + text(STATUS[value]), 10, 52 + i * 14, color);
         }
+        fontRenderer.drawString(text("ssn_network") + " " + text(bridge.isSsnConnected() ? "connected" : "disconnected"), 10, 136, color);
         int state = bridge.getPeState();
         if (state == ProjectEReadOnly.OK || state == ProjectEReadOnly.FULL) {
             fontRenderer.drawString(text("emc") + " " + bridge.getEmc(), 9, 151, color);
