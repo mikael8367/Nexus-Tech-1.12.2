@@ -28,7 +28,13 @@ public class NexusTech {
     @Mod.EventHandler public void preInit(FMLPreInitializationEvent event) {
         NexusPetroleum.register();
         ModRegistry.registerTiles();
+        com.mikael8367.nexustech.digitalmine.DigitalMineRegistry.registerTiles();
+        com.mikael8367.nexustech.ores.OreRegistry.registerWorldGenerator();
         net.minecraftforge.fml.common.registry.GameRegistry.registerWorldGenerator(new PetroleumWorldGen(), 0);
         NetworkRegistry.INSTANCE.registerGuiHandler(this, new MachineGuiHandler());
+    }
+
+    @Mod.EventHandler public void init(FMLInitializationEvent event) {
+        com.mikael8367.nexustech.ores.OreRegistry.init();
     }
 }
