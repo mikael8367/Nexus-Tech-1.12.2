@@ -8,13 +8,16 @@ import net.minecraft.init.Blocks;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.EnumHand;
+import net.minecraft.util.EnumFacing;
 import net.minecraft.util.ITickable;
 import net.minecraft.util.math.BlockPos;
+import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.fluids.BlockFluidBase;
 import net.minecraftforge.fluids.FluidActionResult;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.FluidTank;
 import net.minecraftforge.fluids.FluidUtil;
+import net.minecraftforge.fluids.capability.CapabilityFluidHandler;
 
 /** A physical oil well: it pumps only real source blocks below a complete, loaded derrick. */
 public final class OilWellTile extends MachineTile implements ITickable {
@@ -22,10 +25,42 @@ public final class OilWellTile extends MachineTile implements ITickable {
     private static final int MAX_SCAN = 64;
     public static final int PETROLEUM_CAPACITY = 8000;
     private final FluidTank petroleum = new FluidTank(PETROLEUM_CAPACITY) {
+        @Override public boolean canFillFluidType(FluidStack fluid) {
+            return fluid != null && fluid.getFluid() == NexusPetroleum.PETROLEUM;
+        }
+        @Override public boolean canDrainFluidType(FluidStack fluid) {
+            return fluid != null && fluid.getFluid() == NexusPetroleum.PETROLEUM;
+        }
         @Override protected void onContentsChanged() { if (world != null && !world.isRemote) markDirty(); }
     };
 
     public OilWellTile() { super(Kind.OIL_EXTRACTOR, 20000, 2); }
+
+    @Override public boolean hasCapability(Capability<?> capability, @Nullable EnumFacing side) {
+        return capability == CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY
+                || super.hasCapability(capability, side);
+    }
+
+    @Override public <T> T getCapability(Capability<T> capability, @Nullable EnumFacing side) {
+        if (capability == CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY)
+            return CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY.cast(petroleum);
+        return super.getCapability(capability, side);
+    }
+
+    /** Preserve stored petroleum as filled Forge buckets when the machine is broken. */
+    public void dropStoredPetroleum() {
+        if (world == null || world.isRemote || !world.isBlockLoaded(pos)) return;
+        while (petroleum.getFluidAmount() >= 1000) {
+            FluidStack contents = petroleum.drain(1000, false);
+            if (contents == null || contents.amount != 1000) return;
+            ItemStack bucket = FluidUtil.getFilledBucket(contents);
+            if (bucket.isEmpty()) return;
+            EntityItem drop = new EntityItem(world, pos.getX() + 0.5, pos.getY() + 0.5,
+                    pos.getZ() + 0.5, bucket);
+            if (!world.spawnEntity(drop)) return;
+            petroleum.drain(1000, true);
+        }
+    }
 
     @Override public void update() {
         super.update();
