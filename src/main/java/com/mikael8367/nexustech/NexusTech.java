@@ -30,6 +30,7 @@ public class NexusTech {
         NETWORK = NetworkRegistry.INSTANCE.newSimpleChannel(MODID);
         NETWORK.registerMessage(com.mikael8367.nexustech.chunkloader.PacketToggleChunk.Handler.class,
                 com.mikael8367.nexustech.chunkloader.PacketToggleChunk.class, 0, net.minecraftforge.fml.relauncher.Side.SERVER);
+        com.mikael8367.nexustech.chunkloader.ChunkLoaderManager.register();
         NexusPetroleum.register();
         ModRegistry.registerTiles();
         com.mikael8367.nexustech.digitalmine.DigitalMineRegistry.registerTiles();
