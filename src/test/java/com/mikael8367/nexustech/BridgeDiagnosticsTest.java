@@ -87,7 +87,7 @@ public final class BridgeDiagnosticsTest {
                 && bridgeNbt.getInteger("ssnMasterZ") == -5, "SSN master pointer persisted");
         NexusEnergyTestSupport.setupCapability();
         for (EnumFacing direction : EnumFacing.values())
-            check(!tile.hasCapability(CapabilityEnergy.ENERGY, direction), "no FE " + direction);
+            check(!tile.hasCapability(CapabilityEnergy.ENERGY, direction), "no FE capability; optional SSN lookup must tolerate an uninitialized Forge Loader: " + direction);
         BridgeContainer container = new BridgeContainer(null, tile);
         check(container.inventorySlots.isEmpty(), "no item slots");
         check(container.getValue(0) == BridgeDiagnostics.WAITING, "waiting initial state");
