@@ -15,6 +15,7 @@ public class NexusTech {
     static { FluidRegistry.enableUniversalBucket(); }
     public static final String MODID = "nexustech", NAME = "Nexus Tech", VERSION = "1.0";
     public static final int GUI_TEN_MACHINES = 2;
+    public static net.minecraftforge.fml.common.network.simpleimpl.SimpleNetworkWrapper NETWORK;
     public static final CreativeTabs CREATIVE_TAB = new CreativeTabs(MODID) {
         @Override public ItemStack getTabIconItem() {
             // Resolve the registered block item only when the creative inventory requests it.
@@ -26,6 +27,9 @@ public class NexusTech {
     public static CommonProxy proxy;
 
     @Mod.EventHandler public void preInit(FMLPreInitializationEvent event) {
+        NETWORK = NetworkRegistry.INSTANCE.newSimpleChannel(MODID);
+        NETWORK.registerMessage(com.mikael8367.nexustech.chunkloader.PacketToggleChunk.Handler.class,
+                com.mikael8367.nexustech.chunkloader.PacketToggleChunk.class, 0, net.minecraftforge.fml.relauncher.Side.SERVER);
         NexusPetroleum.register();
         ModRegistry.registerTiles();
         com.mikael8367.nexustech.digitalmine.DigitalMineRegistry.registerTiles();
