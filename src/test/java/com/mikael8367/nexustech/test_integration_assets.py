@@ -206,6 +206,7 @@ class IntegrationAssetsTest(unittest.TestCase):
         self.assertIn('energy += request - accepted;', export, 'refund only the unaccepted portion')
         self.assertIn('remaining -= request;', export, 'ambiguous callback failure must consume the reserved offer')
         self.assertIn('catch (RuntimeException', export)
+        self.assertIn('world.isRemote || exporting', generator)
 
 
 
@@ -217,6 +218,8 @@ class IntegrationAssetsTest(unittest.TestCase):
         self.assertIn('canDrainFluidType(FluidStack fluid)', well)
         self.assertIn('fluid.getFluid() == NexusPetroleum.PETROLEUM', well)
         self.assertIn('FluidUtil.getFilledBucket(contents)', well)
+        self.assertIn('BUCKET_AMOUNT = 1000', well)
+        self.assertIn('amount / BUCKET_AMOUNT * BUCKET_AMOUNT', well)
         self.assertIn('dropStoredPetroleum()', block)
 
 
