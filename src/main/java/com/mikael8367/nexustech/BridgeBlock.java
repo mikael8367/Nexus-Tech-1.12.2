@@ -24,6 +24,13 @@ public final class BridgeBlock extends Block {
     @Override public boolean isFullCube(IBlockState state) { return false; }
     @Override public boolean hasTileEntity(IBlockState state) { return true; }
     @Override public TileEntity createTileEntity(World world, IBlockState state) { return new BridgeTile(); }
+    @Override public void neighborChanged(IBlockState state, World world, BlockPos pos, Block blockIn, BlockPos fromPos) {
+        if (!world.isRemote) {
+            TileEntity tile = world.getTileEntity(pos);
+            if (tile instanceof BridgeTile) ((BridgeTile) tile).refreshAdjacentSsnNetwork();
+        }
+    }
+
     @Override public boolean onBlockActivated(World world, BlockPos pos, IBlockState state, EntityPlayer player, EnumHand hand, EnumFacing side, float x, float y, float z) {
         if (!world.isRemote && world.getTileEntity(pos) instanceof BridgeTile)
             player.openGui(NexusTech.INSTANCE, 1, world, pos.getX(), pos.getY(), pos.getZ());
