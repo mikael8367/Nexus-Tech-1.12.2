@@ -141,11 +141,22 @@ public final class OilWellTile extends MachineTile implements ITickable {
         FluidActionResult result = FluidUtil.tryFillContainer(held, petroleum, 1000, player, true);
         if (!result.isSuccess()) return false;
         ItemStack filled = result.getResult();
-        if (held.getCount() == 1) player.setHeldItem(hand, filled);
-        else {
+        if (held.getCount() == 1) {
+            player.setHeldItem(hand, filled);
+        } else if (player.inventory.addItemStackToInventory(filled.copy())) {
+            // The filled bucket is safely in the inventory; only now consume one empty container.
             held.shrink(1);
-            if (!player.inventory.addItemStackToInventory(filled))
-                player.world.spawnEntity(new EntityItem(player.world, player.posX, player.posY, player.posZ, filled));
+        } else {
+            EntityItem drop = new EntityItem(player.world, player.posX, player.posY, player.posZ, filled.copy());
+            if (!player.world.spawnEntity(drop)) {
+                // The world rejected the output entity. Restore the drained fluid and leave
+                // the held stack untouched so this operation remains lossless.
+                int restored = petroleum.fill(new FluidStack(NexusPetroleum.PETROLEUM, BUCKET_AMOUNT), true);
+                if (restored != BUCKET_AMOUNT)
+                    throw new IllegalStateException("Could not roll back rejected petroleum bucket output");
+                return false;
+            }
+            held.shrink(1);
         }
         markDirty();
         return true;
