@@ -1,6 +1,6 @@
 # Nexus Tech
 
-Mod de tecnologia para Minecraft Java **1.12.2** com Forge. A implementação atual inclui nove blocos que geram, armazenam, transportam e consomem **Forge Energy (FE)** e um décimo bloco independente para diagnóstico da ponte, descrito ao final.
+Mod de tecnologia para Minecraft Java **1.12.2** com Forge. A implementação atual reúne máquinas, geradores, armazenamento e distribuição de **Forge Energy (FE)**, mineração digital, reator nuclear, carregamento de chunks, petróleo e integrações opcionais. Esta documentação ainda precisa de uma revisão completa para refletir todo o catálogo atual.
 
 ## Blocos e funcionamento
 
@@ -67,7 +67,7 @@ Legenda: `I` = barra de ferro; `R` = redstone; `G` = vidro; `D` = sensor de luz 
 
 ## Requisitos e desenvolvimento
 
-- Minecraft Java **1.12.2** com Forge **14.23.5.2860** para executar o mod. **Um build completo com a versão 2860 ainda não foi verificado.**
+- Minecraft Java **1.12.2** com Forge **14.23.5.2860** para executar o mod. O build e as suítes automatizadas de verificação dessa versão passaram no GitHub Actions; o teste final dentro de um cliente e servidor Minecraft ainda não foi confirmado.
 - **JDK 8** (não apenas JRE) para o desenvolvimento; configure `JAVA_HOME` para a pasta do JDK e inclua `JAVA_HOME/bin` no `PATH`. Confira com `java -version` e `javac -version`.
 - Internet na primeira execução para baixar Gradle, Forge e dependências; alguns gigabytes de espaço livre.
 
