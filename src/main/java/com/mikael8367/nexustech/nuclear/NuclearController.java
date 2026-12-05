@@ -200,7 +200,13 @@ public final class NuclearController extends TileEntity implements ITickable {
        if(receiver==null || !receiver.canReceive())continue;
        offer=Math.min(energy,OUTPUT-outputThisTick); if(offer<=0)break;
        energy-=offer; outputThisTick+=offer; reserved=true;
-       int got=receiver.receiveEnergy(offer,false); got=clamp(got,offer);
+       int got=receiver.receiveEnergy(offer,false);
+       if(got<0){
+         // A negative result violates IEnergyStorage's contract. The receiver may
+         // have mutated before returning, so keep the complete offer reserved.
+         break;
+       }
+       got=clamp(got,offer);
        energy+=offer-got;outputThisTick-=offer-got;
      } catch(RuntimeException ex) {
        // If receiver changed state before throwing, keeping the reservation avoids duplication.
