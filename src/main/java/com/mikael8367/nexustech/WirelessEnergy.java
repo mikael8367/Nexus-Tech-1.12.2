@@ -111,6 +111,11 @@ public final class WirelessEnergy {
                 if (!endpoint.canReceive()) continue;
                 int offered = budget - moved;
                 int accepted = endpoint.receive(offered, simulate);
+                if (accepted < 0) {
+                    // A negative response violates IEnergyStorage. The endpoint may
+                    // already have mutated, so never try another endpoint with this budget.
+                    return simulate ? moved : budget;
+                }
                 moved += clamp(accepted, 0, offered);
             } catch (RuntimeException invalidEndpoint) {
                 // Any endpoint callback may mutate before throwing. On a real
@@ -193,7 +198,9 @@ public final class WirelessEnergy {
                 IEnergyStorage storage = tile.getCapability(CapabilityEnergy.ENERGY, side);
                 if (storage == null || !storage.canReceive()) continue;
                 int accepted = storage.receiveEnergy(amount, simulate);
-                if (accepted > 0) return accepted;
+                // Stop on every non-zero response, including an invalid negative one.
+                // Retrying another face could credit the same endpoint twice.
+                if (accepted != 0) return accepted;
             }
             return 0;
         }
