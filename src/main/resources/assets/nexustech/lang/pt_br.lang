@@ -236,3 +236,5 @@ tile.nexustech.quantum_reactor.name=Reator Quântico
 item.nexustech.bio_fuel.name=Biocombustível
 item.nexustech.radioactive_cell.name=Célula de Combustível Radioativo
 item.nexustech.kinetic_crank.name=Manivela Cinética
+gui.nexustech.novel.fuel=Combustível
+gui.nexustech.novel.crank=Manivela manual
