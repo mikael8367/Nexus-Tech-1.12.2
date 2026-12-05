@@ -1,0 +1,68 @@
+--- a/src/main/java/com/mikael8367/nexustech/conveyor/ConveyorBlock.java
++++ b/src/main/java/com/mikael8367/nexustech/conveyor/ConveyorBlock.java
+@@ -42,7 +42,7 @@
+     @Override public IBlockState getStateFromMeta(int meta) { return getDefaultState().withProperty(FACING, EnumFacing.getHorizontal(meta & 3)); }
+     @Override public int getMetaFromState(IBlockState state) { return state.getValue(FACING).getHorizontalIndex(); }
+     @Override public IBlockState getStateForPlacement(World world, BlockPos pos, EnumFacing face, float x, float y, float z, int meta, EntityLivingBase placer, EnumHand hand) {
+-        return getDefaultState().withProperty(FACING, placer.getHorizontalFacing().getOpposite());
++        return getDefaultState().withProperty(FACING, placer.getHorizontalFacing());
+     }
+ 
+     static boolean accepts(boolean living, boolean item, boolean player, boolean sneaking,
+--- a/src/test/java/com/mikael8367/nexustech/BridgeVisualBaselineTest.java
++++ b/src/test/java/com/mikael8367/nexustech/BridgeVisualBaselineTest.java
+@@ -20,10 +20,14 @@
+         EnergyCableVisualTest.unsafe = (Unsafe) f.get(null);
+         BridgeBlock block = ModRegistry.BRIDGE;
+         IBlockState base = block.getDefaultState();
+-        ok(base.getPropertyKeys().isEmpty(), "no directional state currently exists");
+-        eq(block.getBlockState().getValidStates().size(), 1, "one state");
+-        eq(block.getMetaFromState(base), 0, "metadata unchanged");
+-        ok(block.getStateFromMeta(0).equals(base), "metadata round-trip");
++        eq(base.getPropertyKeys().size(), 1, "only facing, no network properties");
++        ok(base.getPropertyKeys().contains(HorizontalFacingBlock.FACING), "horizontal facing exists");
++        eq(block.getBlockState().getValidStates().size(), 4, "four horizontal states");
++        eq(block.getMetaFromState(base), 0, "default metadata unchanged");
++        for (EnumFacing direction : EnumFacing.HORIZONTALS) {
++            IBlockState state = base.withProperty(HorizontalFacingBlock.FACING, direction);
++            ok(block.getStateFromMeta(block.getMetaFromState(state)).equals(state), "metadata round-trip " + direction);
++        }
+         BridgeTile tile = new BridgeTile();
+         // The standalone Forge runtime may not initialize the item token.
+         // Use an independent capability token rather than silently skip the test.
+@@ -41,13 +45,14 @@
+         }
+         BlockPos p = EnergyCableVisualTest.POS;
+         EnergyCableVisualTest.VisualWorld world = EnergyCableVisualTest.world();
+-        for (int mask = 0; mask < 64; mask++) {
++        for (EnumFacing direction : EnumFacing.HORIZONTALS) for (int mask = 0; mask < 64; mask++) {
++            IBlockState oriented = base.withProperty(HorizontalFacingBlock.FACING, direction);
+             world.states.clear();
+             for (EnumFacing face : EnumFacing.VALUES)
+                 if ((mask & (1 << face.ordinal())) != 0) world.states.put(p.offset(face), base);
+             int reads = world.stateReads;
+-            ok(block.getActualState(base, world, p).equals(base), "no network connection mask " + mask);
+-            eq(world.stateReads, reads, "no neighbor inspection mask " + mask);
++            ok(block.getActualState(oriented, world, p).equals(oriented), "no network connection " + direction + " mask " + mask);
++            eq(world.stateReads, reads, "no neighbor inspection " + direction + " mask " + mask);
+         }
+         EnergyCableVisualTest.VisualWorld cw = EnergyCableVisualTest.world();
+         EnergyCableVisualTest.SnapshotChunk chunk = (EnergyCableVisualTest.SnapshotChunk) EnergyCableVisualTest.unsafe.allocateInstance(EnergyCableVisualTest.SnapshotChunk.class);
+--- a/src/test/java/com/mikael8367/nexustech/EnergyCableVisualTest.java
++++ b/src/test/java/com/mikael8367/nexustech/EnergyCableVisualTest.java
+@@ -206,7 +206,14 @@
+         w.tiles.put(POS.east(),new BridgeTile());
+         mask(cable.getActualState(base,w,POS),0,"non-energy tile");
+         for(MachineBlock other:ModRegistry.BLOCKS) if(other != ModRegistry.CABLE) {
+-            eq(other.getDefaultState().getPropertyKeys().size(),0,"other block states unchanged");
++            IBlockState state=other.getDefaultState();
++            eq(state.getPropertyKeys().size(),1,"other machine only has facing: " + other.getRegistryName());
++            ok(state.getPropertyKeys().contains(MachineBlock.FACING),"other machine has horizontal facing: " + other.getRegistryName());
++            eq(other.getBlockState().getValidStates().size(),4,"other machine has four states: " + other.getRegistryName());
++            for (EnumFacing direction : EnumFacing.HORIZONTALS) {
++                IBlockState oriented=state.withProperty(MachineBlock.FACING,direction);
++                ok(other.getStateFromMeta(other.getMetaFromState(oriented)).equals(oriented),"other machine metadata round-trip: " + other.getRegistryName() + " " + direction);
++            }
+         }
+         // Exercise the genuine 1.12 ChunkCache getters, including its null chunk.
+         VisualWorld cw=world(); SnapshotChunk chunk=(SnapshotChunk)unsafe.allocateInstance(SnapshotChunk.class);

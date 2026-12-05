@@ -38,6 +38,8 @@ jobs:
             --base-zip NexusTech-projeto-montagens-livro-experimental.zip \
             --overlay "$RUNNER_TEMP/nexustech-overlay.json" \
             --output-directory "$RUNNER_TEMP/nexustech-full-edition-reconstructed"
+          git -C "$RUNNER_TEMP/nexustech-full-edition-reconstructed" apply --check "$GITHUB_WORKSPACE/scripts/full-edition-overlay-parts/orientation-regression-fixes.patch"
+          git -C "$RUNNER_TEMP/nexustech-full-edition-reconstructed" apply "$GITHUB_WORKSPACE/scripts/full-edition-overlay-parts/orientation-regression-fixes.patch"
       - name: Run full-edition JAR validator regression tests
         if: hashFiles('scripts/full-edition-overlay-parts/part-000.b64') != ''
         working-directory: ${{ runner.temp }}/nexustech-full-edition-reconstructed
