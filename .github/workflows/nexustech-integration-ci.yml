@@ -36,7 +36,9 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: '3.x'
+          python-version: '3.12'
+      - name: Install image validation dependency
+        run: python -m pip install --disable-pip-version-check Pillow==11.3.0
       - name: Build and run Gradle checks
         run: bash ./gradlew --no-daemon --max-workers=2 --stacktrace clean check
       - name: Run asset and model validation
