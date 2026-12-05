@@ -1,6 +1,6 @@
-# Publish Nexus Tech to CurseForge
+## Publish Nexus Tech to CurseForge
 
-**Estado: Action ativa na `main`, sem publicação.** O teste manual com `publish=false` compilou e validou o JAR no GitHub Actions; a etapa de envio foi pulada. Não há execução automática por push ou merge. A publicação real ainda não foi testada. Testes não substituem teste no Minecraft.
+**Estado: Action ativa na `main`, sem publicação automática.** O envio continua restrito a `workflow_dispatch` e exige `publish=true`, além da confirmação manual de ausência de duplicatas. O build foi ajustado para compilar o commit selecionado na própria `main`, em vez de um ZIP de outra branch. O novo fluxo de publicação ainda precisa de uma execução manual com `publish=false` para validar a Action; a publicação real não foi testada. Testes não substituem teste no Minecraft.
 
 ## Fonte, validação e artefato
 
