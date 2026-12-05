@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": ["IRI", "RCR", "IGI"],
+  "key": {
+    "I": { "item": "minecraft:iron_ingot" },
+    "R": { "item": "minecraft:redstone" },
+    "C": { "item": "nexustech:fe_cell" },
+    "G": { "item": "minecraft:glass" }
+  },
+  "result": { "item": "nexustech:energy_compressor", "count": 1 }
+}

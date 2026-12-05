@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "NTN",
+    "DFD",
+    "NTN"
+  ],
+  "key": {
+    "N": {
+      "item": "minecraft:nether_star"
+    },
+    "T": {
+      "item": "nexustech:steam_cell"
+    },
+    "D": {
+      "item": "minecraft:diamond_block"
+    },
+    "F": {
+      "item": "nexustech:fusion_reactor"
+    }
+  },
+  "result": {
+    "item": "nexustech:cosmic_reactor"
+  }
+}

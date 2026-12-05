@@ -23,7 +23,7 @@ public final class EnergyCableModelTest {
         for (String side : new String[]{"down", "up", "north", "south", "west", "east"}) {
             check(center.contains("\"" + side + "\""), "center cube missing " + side + " face");
         }
-        Matcher jacketFaces = Pattern.compile("\\\"texture\\\"\\s*:\\s*\\\"#jacket\\\"").matcher(center);
+        Matcher jacketFaces = Pattern.compile("\"texture\"\\s*:\\s*\"#jacket\"").matcher(center);
         int textureCount = 0;
         while (jacketFaces.find()) textureCount++;
         check(textureCount == 6, "center cube must use the jacket texture on all six faces");

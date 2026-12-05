@@ -1,0 +1,106 @@
+name: Build Nexus Tech JAR
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nexus-tech-build-jar
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build and test JAR (Minecraft 1.12.2)
+    runs-on: ubuntu-22.04
+    timeout-minutes: 60
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Set up Java 8
+        uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+        with:
+          distribution: temurin
+          java-version: '8'
+
+      - name: Restore Gradle caches
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: ${{ runner.os }}-gradle-4.9-java8-${{ hashFiles('**/*.gradle', '**/gradle-wrapper.properties') }}
+          restore-keys: |
+            ${{ runner.os }}-gradle-4.9-java8-
+
+      - name: Rebuild Gradle wrapper
+        shell: bash
+        run: |
+          set -euo pipefail
+          chmod +x ./gradlew
+          test -s gradle/wrapper/gradle-wrapper.properties
+          test -s gradle/wrapper/gradle-wrapper.jar.base64.part01
+          ./gradlew --version
+
+      - name: Build JAR and run verification
+        shell: bash
+        run: |
+          set -euo pipefail
+          ./gradlew --no-daemon --stacktrace clean build check
+
+      - name: Set up Python for asset regression checks
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: '3.12'
+
+      - name: Install asset validation dependency
+        run: python -m pip install --disable-pip-version-check Pillow==11.3.0
+
+      - name: Run resource, model, texture and language checks
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m unittest src/test/java/com/mikael8367/nexustech/test_integration_assets.py -v
+
+      - name: Verify output JAR
+        shell: bash
+        run: |
+          set -euo pipefail
+          JAR="build/libs/nexustech-1.0.jar"
+          if [ ! -s "$JAR" ]; then
+            echo "Expected JAR was not created: $JAR" >&2
+            echo "Available JAR files:" >&2
+            find build/libs -maxdepth 1 -type f -name '*.jar' -print 2>/dev/null || true
+            exit 1
+          fi
+          mkdir -p artifact
+          cp "$JAR" artifact/
+          sha256sum "artifact/nexustech-1.0.jar" | tee artifact/SHA256SUMS
+          {
+            echo "### Nexus Tech JAR generated"
+            echo "- Minecraft: Forge 1.12.2"
+            echo "- Java target: 8"
+            echo "- Artifact: nexustech-1.0.jar"
+            echo "- SHA-256:"
+            sha256sum "artifact/nexustech-1.0.jar"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload JAR artifact
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: nexus-tech-1.0-jar
+          path: artifact/
+          if-no-files-found: error
+          retention-days: 14

@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": ["OEO", "GFG", "ODO"],
+  "key": {
+    "O": {"item": "minecraft:obsidian"},
+    "E": {"item": "minecraft:ender_eye"},
+    "G": {"item": "minecraft:glowstone"},
+    "F": {"item": "minecraft:furnace"},
+    "D": {"item": "minecraft:diamond"}
+  },
+  "result": {"item": "nexustech:cosmic_generator", "count": 1}
+}

@@ -20,7 +20,9 @@ class NexusEnergyTestSupport {
  static void ok(boolean b,String msg){if(!b)throw new AssertionError(msg);}
  static final BlockPos O=new BlockPos(0,64,0), E=O.east(), W=O.west();
  static class FakeWorld extends World {
-   Map<BlockPos,TileEntity> tiles; Set<BlockPos> unloaded; int forbiddenQueries;
+   Map<BlockPos,TileEntity> tiles; Set<BlockPos> unloaded; int forbiddenQueries; long totalTime;
+   public long getTotalWorldTime(){return totalTime;}
+   void tickTime(){totalTime++;}
    private FakeWorld(){ super(null,null,null,null,false); }
    protected IChunkProvider createChunkProvider(){return null;}
    protected boolean isChunkLoaded(int x,int z,boolean a){return true;}

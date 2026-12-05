@@ -1,0 +1,5 @@
+# Physical petroleum well
+
+Use the existing `oil_extractor` block as the wellhead. Assemble four iron-bar posts at the north/east/south/west positions, each at the machine's `Y+1` and `Y+2`; place one iron block directly above the center at `Y+3`. Keep the shaft directly under the machine clear of non-air blocks. Supply FE (40 FE per source block). The well checks only already-loaded chunks and scans at most 64 blocks down; it stops at the first obstruction, flowing petroleum, unloaded chunk, or missing structure. It extracts only the registered petroleum fluid block at source level and stores it in an 8-bucket tank. It produces nothing when there is no real source deposit.
+
+Right-click the assembled well with an empty Forge-compatible bucket to fill it. The refinery accepts either the existing crude-oil bottle recipe or a full bucket containing `NexusPetroleum.PETROLEUM`; the bucket recipe returns the vanilla empty bucket in its own output slot and makes the existing diesel bottle. Refining still costs the existing 20 FE/tick for 200 ticks. Both outputs must have room before a bucket is consumed.

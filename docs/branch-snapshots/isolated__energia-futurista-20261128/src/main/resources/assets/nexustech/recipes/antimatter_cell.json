@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " N ",
+    "NMN",
+    " N "
+  ],
+  "key": {
+    "N": {
+      "item": "minecraft:nether_star"
+    },
+    "M": {
+      "item": "nexustech:matter_cell"
+    }
+  },
+  "result": {
+    "item": "nexustech:antimatter_cell"
+  }
+}
