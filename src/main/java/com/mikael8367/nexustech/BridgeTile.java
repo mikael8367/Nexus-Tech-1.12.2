@@ -166,6 +166,20 @@ public final class BridgeTile extends TileEntity {
         return hasSsnMaster && ssnMasterPosition != null;
     }
 
+    private void refreshSsnMasterAt(BlockPos masterPosition) {
+        World currentWorld = getWorld();
+        if (currentWorld == null || currentWorld.isRemote || masterPosition == null
+                || !currentWorld.isBlockLoaded(masterPosition)) return;
+        TileEntity master = currentWorld.getTileEntity(masterPosition);
+        if (master == null || master.isInvalid() || !SSN_MASTER.equals(master.getClass().getName())) return;
+        try {
+            Method refresh = master.getClass().getMethod("refreshNetwork");
+            refresh.invoke(master);
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError ignored) {
+            // A refresh failure must never break block placement or world updates.
+        }
+    }
+
     /**
      * Ask an already-connected adjacent SSN master to rebuild its graph after
      * this bridge's neighbors change. The SSN block also receives its normal
@@ -201,16 +215,26 @@ public final class BridgeTile extends TileEntity {
                 }
             }
 
-            if (masterPosition == null || !currentWorld.isBlockLoaded(masterPosition)) continue;
-            TileEntity master = currentWorld.getTileEntity(masterPosition);
-            if (master == null || master.isInvalid() || !SSN_MASTER.equals(master.getClass().getName())) continue;
-            try {
-                Method refresh = master.getClass().getMethod("refreshNetwork");
-                refresh.invoke(master);
-            } catch (ReflectiveOperationException | RuntimeException | LinkageError ignored) {
-                // A refresh failure must never break block placement or world updates.
-            }
+            if (masterPosition != null) refreshSsnMasterAt(masterPosition);
         }
+        if (hasSsnMaster && ssnMasterPosition != null
+                && ssnMasterDimension == currentWorld.provider.getDimension()) {
+            refreshSsnMasterAt(ssnMasterPosition);
+        }
+    }
+
+    @Override public void onLoad() {
+        super.onLoad();
+        if (getWorld() != null && !getWorld().isRemote) refreshAdjacentSsnNetwork();
+    }
+
+    @Override public void onChunkUnload() {
+        if (getWorld() != null && !getWorld().isRemote && hasSsnMaster
+                && ssnMasterPosition != null
+                && ssnMasterDimension == getWorld().provider.getDimension()) {
+            refreshSsnMasterAt(ssnMasterPosition);
+        }
+        super.onChunkUnload();
     }
 
     @Override public boolean hasCapability(Capability<?> capability, EnumFacing facing) {
