@@ -7,6 +7,7 @@ import net.minecraft.block.Block;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.init.Bootstrap;
+import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.math.BlockPos;
@@ -66,6 +67,22 @@ public final class BridgeDiagnosticsTest {
         check(!block.isOpaqueCube(block.getDefaultState()) && !block.isFullCube(block.getDefaultState()), "partial model");
         check(block.getDefaultState().getLightOpacity() == 0, "does not block skylight");
         BridgeTile tile = (BridgeTile)block.createTileEntity(world, block.getDefaultState());
+        tile.setWorld(world);
+        tile.setPos(origin);
+        Field hasMaster = BridgeTile.class.getDeclaredField("hasSsnMaster");
+        Field masterDimension = BridgeTile.class.getDeclaredField("ssnMasterDimension");
+        Field masterPosition = BridgeTile.class.getDeclaredField("ssnMasterPosition");
+        hasMaster.setAccessible(true); masterDimension.setAccessible(true); masterPosition.setAccessible(true);
+        hasMaster.setBoolean(tile, true); masterDimension.setInt(tile, 0);
+        masterPosition.set(tile, new BlockPos(8, 64, -5));
+        NBTTagCompound bridgeNbt = tile.writeToNBT(new NBTTagCompound());
+        BridgeTile restoredBridge = new BridgeTile();
+        restoredBridge.readFromNBT(bridgeNbt);
+        check(restoredBridge.isConnectedToSsnNetwork() == false, "unloaded master is not reported connected");
+        check(bridgeNbt.getBoolean("ssnHasMaster")
+                && bridgeNbt.getInteger("ssnMasterX") == 8
+                && bridgeNbt.getInteger("ssnMasterY") == 64
+                && bridgeNbt.getInteger("ssnMasterZ") == -5, "SSN master pointer persisted");
         NexusEnergyTestSupport.setupCapability();
         for (EnumFacing direction : EnumFacing.values())
             check(!tile.hasCapability(CapabilityEnergy.ENERGY, direction), "no FE " + direction);
