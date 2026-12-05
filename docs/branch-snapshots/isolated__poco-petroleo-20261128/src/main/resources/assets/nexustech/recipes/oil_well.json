@@ -1,0 +1,1 @@
+{"type":"minecraft:crafting_shaped","pattern":["IBI","IFI","IBI"],"key":{"I":{"item":"minecraft:iron_bars"},"B":{"item":"minecraft:iron_block"},"F":{"item":"minecraft:furnace"}},"result":{"item":"nexustech:oil_well"}}

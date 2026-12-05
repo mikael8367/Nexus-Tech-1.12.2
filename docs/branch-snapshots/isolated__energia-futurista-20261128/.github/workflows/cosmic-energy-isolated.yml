@@ -1,0 +1,40 @@
+name: Cosmic Energy isolated validation
+on:
+  push:
+    branches: [isolated/energia-futurista-20261128]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build-test:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "8"
+      - name: Validate energy cable model
+        run: python3 src/test/python/energy_cable_model_test.py
+      - name: Build and run standalone regression suites
+        run: bash ./gradlew --no-daemon --max-workers 2 allStandaloneSuites jar
+      - name: Validate cosmic resource JSON and recipe IDs
+        run: |
+          python3 - <<'PY'
+          import glob, json, os
+          root = 'src/main/resources/assets/nexustech'
+          for path in glob.glob(root + '/**/*.json', recursive=True):
+              with open(path, encoding='utf-8') as f:
+                  json.load(f)
+          names = ['stellar_collector', 'singularity_generator', 'quantum_reactor',
+                   'dimensional_reactor', 'dark_matter_generator', 'cosmic_reactor']
+          for name in names:
+              for kind, path in [('blockstate', f'{root}/blockstates/{name}.json'),
+                                 ('block model', f'{root}/models/blocks/{name}.json'),
+                                 ('item model', f'{root}/models/item/{name}.json'),
+                                 ('recipe', f'{root}/recipes/{name}.json')]:
+                  assert os.path.isfile(path), f'missing {kind}: {name}'
+          assert os.path.isfile(f'{root}/recipes/antimatter_cell.json'), 'antimatter fuel must be craftable'
+          print('Cosmic Energy resource JSON and machine assets validated')
+          PY

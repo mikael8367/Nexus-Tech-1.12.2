@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": ["IRI", "RBR", "IGI"],
+  "key": {
+    "I": { "item": "minecraft:iron_ingot" },
+    "R": { "item": "minecraft:redstone" },
+    "B": { "item": "nexustech:battery" },
+    "G": { "item": "minecraft:glass" }
+  },
+  "result": { "item": "nexustech:energy_infuser", "count": 1 }
+}
