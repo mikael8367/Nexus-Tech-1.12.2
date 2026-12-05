@@ -90,7 +90,8 @@ public final class NovelGeneratorsTile {
             }
         }
         private void exportEnergy() {
-            if (energy <= 0) return;
+            if (energy <= 0 || exporting || world == null || world.isRemote
+                    || isInvalid() || !world.isBlockLoaded(pos)) return;
             int remaining = 100;
             exporting = true;
             try {
@@ -98,18 +99,43 @@ public final class NovelGeneratorsTile {
                     if (remaining <= 0 || energy <= 0) break;
                     BlockPos adjacent = pos.offset(side);
                     if (!world.isBlockLoaded(adjacent)) continue;
-                    TileEntity target = world.getTileEntity(adjacent);
-                    if (target == null || !target.hasCapability(CapabilityEnergy.ENERGY, side.getOpposite())) continue;
-                    IEnergyStorage receiver = target.getCapability(CapabilityEnergy.ENERGY, side.getOpposite());
-                    if (receiver == null || !receiver.canReceive()) continue;
-                    int request = Math.min(remaining, energy);
-                    int accepted;
+
+                    final IEnergyStorage receiver;
                     try {
-                        accepted = Math.max(0, Math.min(request, receiver.receiveEnergy(request, false)));
-                    } catch (RuntimeException failure) {
+                        TileEntity target = world.getTileEntity(adjacent);
+                        if (target == null
+                                || !target.hasCapability(CapabilityEnergy.ENERGY, side.getOpposite())) continue;
+                        receiver = target.getCapability(CapabilityEnergy.ENERGY, side.getOpposite());
+                        if (receiver == null || !receiver.canReceive()) continue;
+                    } catch (RuntimeException brokenEndpoint) {
+                        // Capability discovery failed before any source energy was reserved.
                         continue;
                     }
-                    energy -= accepted;
+
+                    int request = Math.min(remaining, energy);
+                    if (request <= 0) break;
+
+                    // Reserve before invoking foreign code: receiveEnergy may mutate and then throw.
+                    energy -= request;
+                    final int reported;
+                    try {
+                        reported = receiver.receiveEnergy(request, false);
+                    } catch (RuntimeException ambiguousTransfer) {
+                        // The receiver may already have accepted FE. Keep the reservation and stop.
+                        remaining -= request;
+                        markDirty();
+                        break;
+                    }
+
+                    if (reported < 0) {
+                        // A negative response violates IEnergyStorage's contract; its mutation is unknown.
+                        remaining -= request;
+                        markDirty();
+                        break;
+                    }
+
+                    int accepted = Math.min(request, reported);
+                    energy += request - accepted;
                     remaining -= accepted;
                 }
             } finally {
