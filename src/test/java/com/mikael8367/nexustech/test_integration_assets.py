@@ -188,6 +188,8 @@ class IntegrationAssetsTest(unittest.TestCase):
         self.assertIn('new ItemBlock(CHUNK_LOADER)', registry)
         self.assertIn('registerTileEntity(ChunkLoaderTile.class', registry)
         self.assertIn('ChunkLoaderManager.register()', main)
+        client = (JAVA / 'ClientProxy.java').read_text(encoding='utf-8')
+        self.assertIn('Item.getItemFromBlock(ModRegistry.CHUNK_LOADER)', client)
         self.assertIn('createTileEntity(World world, IBlockState state)', block)
         self.assertIn('MAX_SELECTED_CHUNKS = 16', tile)
         self.assertIn('setForcedChunkLoadingCallback', manager)
