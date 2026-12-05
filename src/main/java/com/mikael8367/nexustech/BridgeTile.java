@@ -129,6 +129,8 @@ public final class BridgeTile extends TileEntity {
     }
 
     private void setSsnMaster(Object value, SsnBinding binding) {
+        hasSsnMaster = false;
+        ssnMasterPosition = null;
         if (value == null) {
             hasSsnMaster = false;
             ssnMasterPosition = null;
@@ -163,7 +165,12 @@ public final class BridgeTile extends TileEntity {
 
     /** True after SSN's network traversal has assigned this bridge to a master. */
     public boolean isConnectedToSsnNetwork() {
-        return hasSsnMaster && ssnMasterPosition != null;
+        World currentWorld = getWorld();
+        if (!hasSsnMaster || ssnMasterPosition == null || currentWorld == null
+                || currentWorld.isRemote || ssnMasterDimension != currentWorld.provider.getDimension()
+                || !currentWorld.isBlockLoaded(ssnMasterPosition)) return false;
+        TileEntity master = currentWorld.getTileEntity(ssnMasterPosition);
+        return master != null && !master.isInvalid() && SSN_MASTER.equals(master.getClass().getName());
     }
 
     private void refreshSsnMasterAt(BlockPos masterPosition) {
