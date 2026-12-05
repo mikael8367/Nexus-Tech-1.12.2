@@ -119,15 +119,15 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          python3 .github/workflows/validate_jar.py \
-            --jar build/libs/nexustech-1.0.jar --source . --version "$VERSION"
-          python3 .github/workflows/check_preservation.py . build/libs/nexustech-1.0.jar
+          python3 control/.github/workflows/validate_jar.py \
+            --jar control/build/libs/nexustech-1.0.jar --source control --version "$VERSION"
+          python3 control/.github/workflows/check_preservation.py control control/build/libs/nexustech-1.0.jar
           mkdir artifact
-          cp build/libs/nexustech-1.0.jar artifact/nexustech.jar
+          cp control/build/libs/nexustech-1.0.jar artifact/nexustech.jar
           sha256sum artifact/nexustech.jar > artifact/SHA256SUMS
           {
             echo '### Build validado'
-            echo 'Fonte: ZIP experimental fixado por SHA-256; suites Gradle e testes estáticos Python.'
+            echo 'Fonte: commit selecionado da main; suites Gradle e testes estáticos Python.'
             echo 'O artefato está disponível nesta execução. Testes não substituem Minecraft em execução.'
           } >> "$GITHUB_STEP_SUMMARY"
       - name: Guardar JAR validado
