@@ -34,7 +34,7 @@ public class ClientProxy extends CommonProxy {
                 return new ModelResourceLocation("forge:fluid", NexusPetroleum.PETROLEUM.getName());
             }
         });
-        for (Item fuel : new Item[] { NexusFuelItems.MATTER_CELL, NexusFuelItems.ANTIMATTER_CELL, NexusFuelItems.HYDROGEN_CELL, NexusFuelItems.STEAM_CELL, NexusFuelItems.RADIOACTIVE_FUEL_CELL, NexusFuelItems.COSMIC_CELL, DieselItems.CRUDE_OIL_BOTTLE, DieselItems.DIESEL_BOTTLE })
+        for (Item fuel : new Item[] { NexusFuelItems.MATTER_CELL, NexusFuelItems.ANTIMATTER_CELL, NexusFuelItems.HYDROGEN_CELL, NexusFuelItems.STEAM_CELL, NexusFuelItems.RADIOACTIVE_FUEL_CELL, NexusFuelItems.COSMIC_CELL, DieselItems.CRUDE_OIL_BOTTLE, DieselItems.DIESEL_BOTTLE, GuideBookItem.GUIDE_BOOK })
             ModelLoader.setCustomModelResourceLocation(fuel, 0, new ModelResourceLocation(fuel.getRegistryName(), "inventory"));
     }
     @Override public Object clientGui(int id, EntityPlayer player, World world, int x, int y, int z) {

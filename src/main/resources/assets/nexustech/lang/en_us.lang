@@ -216,3 +216,5 @@ nuclear.status.scram=SAFETY SCRAM
 nuclear.status.unformed=Invalid structure
 nuclear.status.on=On
 nuclear.status.off=Off
+item.nexustech.guide_book.name=Nexus Tech Guide
+item.guide_book.name=Nexus Tech Guide

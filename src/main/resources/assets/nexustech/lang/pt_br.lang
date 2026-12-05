@@ -216,3 +216,5 @@ nuclear.status.scram=PARADA DE SEGURANÇA
 nuclear.status.unformed=Estrutura inválida
 nuclear.status.on=Ligado
 nuclear.status.off=Desligado
+item.nexustech.guide_book.name=Guia do Nexus Tech
+item.guide_book.name=Guia do Nexus Tech
