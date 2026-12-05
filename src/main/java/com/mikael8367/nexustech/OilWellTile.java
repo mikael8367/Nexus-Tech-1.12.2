@@ -24,12 +24,31 @@ public final class OilWellTile extends MachineTile implements ITickable {
     private static final int PUMP_COST = 40;
     private static final int MAX_SCAN = 64;
     public static final int PETROLEUM_CAPACITY = 8000;
+    private static final int BUCKET_AMOUNT = 1000;
     private final FluidTank petroleum = new FluidTank(PETROLEUM_CAPACITY) {
         @Override public boolean canFillFluidType(FluidStack fluid) {
             return fluid != null && fluid.getFluid() == NexusPetroleum.PETROLEUM;
         }
         @Override public boolean canDrainFluidType(FluidStack fluid) {
             return fluid != null && fluid.getFluid() == NexusPetroleum.PETROLEUM;
+        }
+        @Override public int fill(FluidStack resource, boolean doFill) {
+            if (resource == null) return 0;
+            int amount = Math.min(resource.amount, getCapacity() - getFluidAmount());
+            amount = amount / BUCKET_AMOUNT * BUCKET_AMOUNT;
+            if (amount <= 0) return 0;
+            FluidStack wholeBuckets = resource.copy();
+            wholeBuckets.amount = amount;
+            return super.fill(wholeBuckets, doFill);
+        }
+        @Override public FluidStack drain(int maxDrain, boolean doDrain) {
+            int amount = Math.min(maxDrain, getFluidAmount());
+            amount = amount / BUCKET_AMOUNT * BUCKET_AMOUNT;
+            return amount <= 0 ? null : super.drain(amount, doDrain);
+        }
+        @Override public FluidStack drain(FluidStack resource, boolean doDrain) {
+            if (resource == null || resource.getFluid() != NexusPetroleum.PETROLEUM) return null;
+            return drain(resource.amount, doDrain);
         }
         @Override protected void onContentsChanged() { if (world != null && !world.isRemote) markDirty(); }
     };
@@ -50,15 +69,15 @@ public final class OilWellTile extends MachineTile implements ITickable {
     /** Preserve stored petroleum as filled Forge buckets when the machine is broken. */
     public void dropStoredPetroleum() {
         if (world == null || world.isRemote || !world.isBlockLoaded(pos)) return;
-        while (petroleum.getFluidAmount() >= 1000) {
-            FluidStack contents = petroleum.drain(1000, false);
-            if (contents == null || contents.amount != 1000) return;
+        while (petroleum.getFluidAmount() >= BUCKET_AMOUNT) {
+            FluidStack contents = petroleum.drain(BUCKET_AMOUNT, false);
+            if (contents == null || contents.amount != BUCKET_AMOUNT) return;
             ItemStack bucket = FluidUtil.getFilledBucket(contents);
             if (bucket.isEmpty()) return;
             EntityItem drop = new EntityItem(world, pos.getX() + 0.5, pos.getY() + 0.5,
                     pos.getZ() + 0.5, bucket);
             if (!world.spawnEntity(drop)) return;
-            petroleum.drain(1000, true);
+            petroleum.drain(BUCKET_AMOUNT, true);
         }
     }
 
