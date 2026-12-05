@@ -1,0 +1,1 @@
+{"type":"minecraft:crafting_shaped","pattern":["WS","CW"],"key":{"W":{"item":"minecraft:wheat"},"S":{"item":"minecraft:sugar"},"C":{"item":"minecraft:charcoal"}},"result":{"item":"nexustech:bio_fuel","count":2}}
