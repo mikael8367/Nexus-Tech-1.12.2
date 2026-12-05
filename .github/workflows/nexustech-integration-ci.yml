@@ -50,3 +50,4 @@ jobs:
           if [ -f src/test/python/energy_cable_model_test.py ]; then
             python3 src/test/python/energy_cable_model_test.py
           fi
+          python3 -m unittest discover -s src/test/python -p '*_test.py' -v
