@@ -216,4 +216,8 @@ nuclear.status.scram=SAFETY SCRAM
 nuclear.status.unformed=Invalid structure
 nuclear.status.on=On
 nuclear.status.off=Off
-\ntile.nexustech.chunk_loader.name=Chunk Loader\nmessage.nexustech.chunk_loader.not_owner=Only the owner can configure this chunk loader.\nmessage.nexustech.chunk_loader.status=Selected chunks: %1$s/%2$s\nmessage.nexustech.chunk_loader.limit=You can select at most %1$s chunks.\n
+
+tile.nexustech.chunk_loader.name=Chunk Loader
+message.nexustech.chunk_loader.not_owner=Only the owner can configure this chunk loader.
+message.nexustech.chunk_loader.status=Selected chunks: %1$s/%2$s
+message.nexustech.chunk_loader.limit=You can select at most %1$s chunks.
