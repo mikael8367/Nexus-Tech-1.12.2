@@ -10,7 +10,7 @@ import net.minecraft.util.EnumHand;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
-/** A diagnostic block, deliberately unrelated to the FE cable. */
+/** Six-sided ProjectE/SSN bridge cable; it does not expose Forge Energy. */
 public final class BridgeBlock extends Block {
     public BridgeBlock() {
         super(Material.IRON);
