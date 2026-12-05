@@ -50,6 +50,8 @@ public final class MachineBlock extends Block {
             case FURNACE: return new MachineTile.Furnace();
             case CRUSHER: return new MachineTile.Crusher();
             case COMPRESSOR: return new MachineTile.Compressor();
+            case ENERGY_INFUSER: return new MachineTile.EnergyInfuser();
+            case ENERGY_COMPRESSOR: return new MachineTile.EnergyCompressor();
             case LAVA_GENERATOR: return new MachineTile.LavaGenerator();
             case WIND_GENERATOR: return new MachineTile.WindGenerator();
             case GEOTHERMAL_GENERATOR: return new MachineTile.GeothermalGenerator();

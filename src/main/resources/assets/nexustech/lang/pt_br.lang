@@ -14,6 +14,10 @@ tile.electric_furnace.name=Fornalha Elétrica
 tile.nexustech.electric_crusher.name=Triturador Elétrico
 tile.electric_crusher.name=Triturador Elétrico
 tile.nexustech.electric_compressor.name=Compressor Elétrico
+
+tile.nexustech.energy_infuser.name=Infusor Energético
+tile.nexustech.energy_compressor.name=Compressor de Energia
+item.nexustech.fe_cell.name=Célula de Energia Portátil FE
 tile.electric_compressor.name=Compressor Elétrico
 tile.nexustech.lava_generator.name=Gerador de Lava
 tile.lava_generator.name=Gerador de Lava
