@@ -19,6 +19,8 @@ public final class BridgeContainer extends Container {
     private int lastPeState = -1, lastCount = -1;
     private long lastEmc;
     private boolean peSent;
+    private int lastSsnConnected = -1;
+    private int ssnConnected;
     public BridgeContainer(EntityPlayer viewer, BridgeTile tile) {
         this.viewer = viewer; this.tile = tile;
         Arrays.fill(values, BridgeDiagnostics.WAITING);
@@ -52,6 +54,11 @@ public final class BridgeContainer extends Container {
                 last[i] = current;
             }
         }
+        int currentSsnConnected = tile.isConnectedToSsnNetwork() ? 1 : 0;
+        if (lastSsnConnected != currentSsnConnected) {
+            for (IContainerListener listener : listeners) listener.sendWindowProperty(this, 14, currentSsnConnected);
+            lastSsnConnected = currentSsnConnected;
+        }
         if (++polls < 20) return;
         polls = 0;
         ProjectEReadOnly.Snapshot snapshot = ProjectEReadOnly.read(viewer);
@@ -72,9 +79,11 @@ public final class BridgeContainer extends Container {
         if (id >= 0 && id < values.length && value >= 0 && value <= (id == 6 ? 3 : BridgeDiagnostics.UNLOADED)) values[id] = value;
         else if (id == 7 && value >= ProjectEReadOnly.WAITING && value <= ProjectEReadOnly.FULL) peState = value;
         else if (id >= 8 && id <= 13 && value >= Short.MIN_VALUE && value <= 0xffff) parts[id - 8] = value & 0xffff;
+        else if (id == 14 && (value == 0 || value == 1)) ssnConnected = value;
     }
     public int getValue(int i) { return values[i]; }
     public int getPeState() { return peState; }
+    public boolean isSsnConnected() { return ssnConnected == 1; }
     public long getEmc() {
         long value = 0;
         for (int i = 0; i < 4; i++) value |= (long)parts[i] << (16 * i);
