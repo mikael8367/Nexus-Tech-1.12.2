@@ -73,8 +73,11 @@ public final class ChunkLoaderManager {
     static void detach(ChunkLoaderTile tile, boolean release) {
         if (tile.getWorld() == null || tile.getWorld().isRemote) return;
         String key = key(tile.getWorld(), tile.getPos());
-        ForgeChunkManager.Ticket ticket = TICKETS.remove(key);
-        if (release && ticket != null) ForgeChunkManager.releaseTicket(ticket);
+        ForgeChunkManager.Ticket ticket = TICKETS.get(key);
+        if (release && ticket != null) {
+            TICKETS.remove(key);
+            ForgeChunkManager.releaseTicket(ticket);
+        }
     }
 
     private static void updateTicket(ForgeChunkManager.Ticket ticket, ChunkLoaderTile tile) {
