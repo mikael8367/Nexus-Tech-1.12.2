@@ -4,7 +4,7 @@
 
 ## Fonte, validação e artefato
 
-O job `build` usa os scripts do commit da execução (`github.sha`) e busca `Nexus-Tech-projeto-nova-logo-experimental.zip` na branch `nexus-expansao-experimental`. O ZIP só é extraído após conferência do SHA-256 fixo `5e93f820edf04caf00e1fcb04d881274d848fa06c3813b5695381a009c6e2210`. A branch pode avançar, mas um ZIP alterado será recusado. Apenas **1.0** é suportada: a compilação não muda a versão, que deve coincidir com `build.gradle`, `NexusTech.VERSION` e `mcmod.info` no JAR. Atualizar a fonte e o hash para outra versão exige nova revisão.
+O job `build` faz checkout do commit exato selecionado na execução (`github.sha`) para a pasta `control` e compila diretamente esse código. Não consulta nem usa a branch `nexus-expansao-experimental`; portanto, o JAR validado corresponde ao commit selecionado, e não a um ZIP de outra branch. Apenas **1.0** é suportada: a versão deve coincidir com `build.gradle`, `NexusTech.VERSION` e `mcmod.info` no JAR. Atualizar a versão exige nova revisão.
 
 O job executa testes Python da fonte, `build` e `check` do Gradle, `validate_jar.py`, `check_preservation.py` e os testes offline dos verificadores e de `publish_curseforge.py`. A ausência de arquivos ou casos de teste Python, erro de importação ou falha de teste interrompe o build. O artefato contém o JAR validado e seu SHA-256; o job `publish` verifica esse checksum após baixá-lo. O checksum acompanha o artefato da própria execução: detecta corrupção, mas não autentica um artefato se ambos forem alterados. Os scripts, o runner, as ações e as dependências também precisam ser confiáveis; testes não substituem teste real no Minecraft. `build` recebe somente `contents: read`.
 
