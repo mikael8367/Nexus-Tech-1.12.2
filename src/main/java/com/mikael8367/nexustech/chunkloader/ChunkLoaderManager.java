@@ -107,7 +107,7 @@ public final class ChunkLoaderManager {
         }
         chunks.setInteger("Count", i);
         data.setTag(DATA_CHUNKS, chunks);
-        for (ChunkPos forced : ticket.getChunkList()) ForgeChunkManager.unforceChunk(ticket, forced);
+        for (ChunkPos forced : new ArrayList<ChunkPos>(ticket.getChunkList())) ForgeChunkManager.unforceChunk(ticket, forced);
         for (Long packed : tile.getSelectedChunks()) {
             if (ticket.getChunkList().size() >= ChunkLoaderTile.MAX_SELECTED_CHUNKS) break;
             ForgeChunkManager.forceChunk(ticket, unpackChunk(packed.longValue()));
