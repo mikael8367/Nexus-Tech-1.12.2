@@ -6,7 +6,6 @@ import java.util.List;
 import java.util.Map;
 
 import net.minecraft.nbt.NBTTagCompound;
-import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.World;
@@ -29,7 +28,9 @@ public final class ChunkLoaderManager {
     private ChunkLoaderManager() { }
 
     @SubscribeEvent public static void onWorldUnload(WorldEvent.Unload event) {
-        int dimension = event.getWorld().provider.getDimension();
+        World world = event.getWorld();
+        if (world.isRemote) return;
+        int dimension = world.provider.getDimension();
         String prefix = dimension + ":";
         java.util.Iterator<String> iterator = TICKETS.keySet().iterator();
         while (iterator.hasNext()) if (iterator.next().startsWith(prefix)) iterator.remove();
@@ -101,15 +102,15 @@ public final class ChunkLoaderManager {
         int i = 0;
         for (Long packed : tile.getSelectedChunks()) {
             if (i >= ChunkLoaderTile.MAX_SELECTED_CHUNKS) break;
-            ChunkPos pos = unpackChunk(packed.longValue());
-            chunks.setLong("C" + i++, ChunkPos.asLong(pos.x, pos.z));
+            ChunkPos chunkPos = unpackChunk(packed.longValue());
+            chunks.setLong("C" + i++, ChunkPos.asLong(chunkPos.x, chunkPos.z));
         }
         chunks.setInteger("Count", i);
         data.setTag(DATA_CHUNKS, chunks);
         for (ChunkPos forced : ticket.getChunkList()) ForgeChunkManager.unforceChunk(ticket, forced);
         for (Long packed : tile.getSelectedChunks()) {
             if (ticket.getChunkList().size() >= ChunkLoaderTile.MAX_SELECTED_CHUNKS) break;
-            ForgeChunkManager.forceChunk(ticket, ChunkPos.fromLong(packed.longValue()));
+            ForgeChunkManager.forceChunk(ticket, unpackChunk(packed.longValue()));
         }
     }
 
