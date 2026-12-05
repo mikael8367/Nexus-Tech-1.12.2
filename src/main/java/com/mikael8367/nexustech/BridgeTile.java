@@ -73,8 +73,10 @@ public final class BridgeTile extends TileEntity {
 
     private SsnBinding getSsnBinding() {
         if (ssnBinding != null) return ssnBinding;
-        if (!Loader.isModLoaded(SSN_MOD_ID)) return null;
         try {
+            // Forge Loader may not be initialized in isolated/headless tests.
+            // Treat that state exactly like an absent optional dependency.
+            if (!Loader.isModLoaded(SSN_MOD_ID)) return null;
             ModContainer mod = Loader.instance().getIndexedModList().get(SSN_MOD_ID);
             if (mod == null || !SSN_VERSION.equals(mod.getVersion())) return null;
 
