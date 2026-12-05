@@ -140,7 +140,11 @@ def validate(jar, source, version):
                     if not isinstance(expected, list) or not isinstance(actual, list) or actual != expected:
                         error('mcmod.info ' + field + ' differs from source or is not a list')
                 logo = m.get('logoFile')
-                if not isinstance(logo, str) or not re.fullmatch(r'[a-zA-Z0-9_./-]+\.png', logo) or '..' in logo.split('/') or logo.startswith('/'):
+                if not isinstance(logo, str):
+                    error('mcmod.info logoFile missing or invalid')
+                elif logo == '':
+                    if src_meta.get('logoFile') != '': error('mcmod.info logoFile differs from source')
+                elif not re.fullmatch(r'[a-zA-Z0-9_./-]+\.png', logo) or '..' in logo.split('/') or logo.startswith('/'):
                     error('mcmod.info logoFile missing or invalid')
                 else:
                     if logo != src_meta.get('logoFile'): error('mcmod.info logoFile differs from source')

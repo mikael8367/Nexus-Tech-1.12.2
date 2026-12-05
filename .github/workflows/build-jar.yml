@@ -64,6 +64,15 @@ jobs:
         with:
           python-version: '3.12'
 
+      - name: Run offline JAR validator regression tests
+        shell: bash
+        env:
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: |
+          set -euo pipefail
+          cd .github/workflows
+          python -m unittest -v test_validate_jar test_main_logo test_check_preservation test_publish_curseforge
+
       - name: Install asset validation dependency
         run: python -m pip install --disable-pip-version-check Pillow==11.3.0
 
