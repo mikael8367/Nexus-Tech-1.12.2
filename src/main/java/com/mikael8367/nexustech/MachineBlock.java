@@ -93,6 +93,7 @@ public final class MachineBlock extends Block {
     @Override public void breakBlock(World world, BlockPos pos, IBlockState state) {
         TileEntity tile = world.getTileEntity(pos);
         if (!world.isRemote && tile instanceof MachineTile) {
+            if (tile instanceof OilWellTile) ((OilWellTile) tile).dropStoredPetroleum();
             MachineTile machine = (MachineTile)tile;
             for (int i = 0; i < machine.inventory.getSlots(); i++) {
                 ItemStack stack = machine.inventory.getStackInSlot(i);
