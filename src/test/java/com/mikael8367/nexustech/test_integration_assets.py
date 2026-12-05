@@ -205,7 +205,7 @@ class IntegrationAssetsTest(unittest.TestCase):
         self.assertGreater(callback, reserve, 'reserve FE before invoking a third-party receiver')
         self.assertIn('energy += request - accepted;', export, 'refund only the unaccepted portion')
         self.assertIn('remaining -= request;', export, 'ambiguous callback failure must consume the reserved offer')
-        self.assertIn('catch (RuntimeException failure)', export)
+        self.assertIn('catch (RuntimeException', export)
 
 
 
