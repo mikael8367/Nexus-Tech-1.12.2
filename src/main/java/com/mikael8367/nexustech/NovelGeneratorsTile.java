@@ -71,7 +71,7 @@ public final class NovelGeneratorsTile {
             return super.getCapability(capability, facing);
         }
         @Override public void update() {
-            if (world == null || world.isRemote || !world.isBlockLoaded(pos)) return;
+            if (world == null || world.isRemote || exporting || !world.isBlockLoaded(pos)) return;
             if (type.fuel != null && energy < type.capacity) burnFuelTick();
             exportEnergy();
         }
