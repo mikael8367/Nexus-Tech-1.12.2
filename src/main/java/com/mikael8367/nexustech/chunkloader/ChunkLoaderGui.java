@@ -66,6 +66,7 @@ public class ChunkLoaderGui extends GuiScreen {
         int dz = (mouseY - gridTop) / CELL - RADIUS;
         if (mouseX < gridLeft || mouseY < gridTop || dx < -RADIUS || dx > RADIUS || dz < -RADIUS || dz > RADIUS) return;
         if (dx == 0 && dz == 0) return;
+        if ((mouseX - gridLeft) % CELL >= CELL - 2 || (mouseY - gridTop) % CELL >= CELL - 2) return;
         NexusTech.NETWORK.sendToServer(new PacketToggleChunk(controller, centerX + dx, centerZ + dz));
     }
 
