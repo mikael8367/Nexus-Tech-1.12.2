@@ -17,6 +17,19 @@ public final class CosmicEnergyMachineBlock extends Block {
     public enum Type { STELLAR, SINGULARITY, QUANTUM, DIMENSIONAL, DARK_MATTER, COSMIC }
     private final Type type;
 
+    /** The shared machine GUI validates the tile against the kind owned by this block. */
+    public MachineTile.Kind machineKind() {
+        switch (type) {
+            case STELLAR: return MachineTile.Kind.SOLAR;
+            case SINGULARITY: return MachineTile.Kind.MATTER_GENERATOR;
+            case QUANTUM: return MachineTile.Kind.FUSION_REACTOR;
+            case DIMENSIONAL: return MachineTile.Kind.END_GENERATOR;
+            case DARK_MATTER: return MachineTile.Kind.ANTIMATTER_GENERATOR;
+            case COSMIC: return MachineTile.Kind.STEAM_TURBINE;
+            default: throw new IllegalStateException("Unknown cosmic machine type: " + type);
+        }
+    }
+
     public CosmicEnergyMachineBlock(String name, Type type) {
         super(Material.IRON);
         this.type = type;
