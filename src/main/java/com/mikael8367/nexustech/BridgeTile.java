@@ -146,7 +146,10 @@ public final class BridgeTile extends TileEntity {
             }
             int dimension = binding.dimensionField.getInt(value);
             Object rawPosition = binding.blockPosMethod.invoke(value);
-            if (!(rawPosition instanceof BlockPos)) return;
+            if (!(rawPosition instanceof BlockPos)) {
+                markDirty();
+                return;
+            }
             BlockPos position = ((BlockPos) rawPosition).toImmutable();
             if (getWorld() == null || position.equals(getPos()) || dimension != getWorld().provider.getDimension()) {
                 hasSsnMaster = false;
@@ -160,6 +163,7 @@ public final class BridgeTile extends TileEntity {
             markDirty();
         } catch (ReflectiveOperationException | RuntimeException | LinkageError ignored) {
             // Fail closed: a malformed optional-mod value must not become a network pointer.
+            markDirty();
         }
     }
 
@@ -178,7 +182,14 @@ public final class BridgeTile extends TileEntity {
         if (currentWorld == null || currentWorld.isRemote || masterPosition == null
                 || !currentWorld.isBlockLoaded(masterPosition)) return;
         TileEntity master = currentWorld.getTileEntity(masterPosition);
-        if (master == null || master.isInvalid() || !SSN_MASTER.equals(master.getClass().getName())) return;
+        if (master == null || master.isInvalid() || !SSN_MASTER.equals(master.getClass().getName())) {
+            if (masterPosition.equals(ssnMasterPosition)) {
+                hasSsnMaster = false;
+                ssnMasterPosition = null;
+                markDirty();
+            }
+            return;
+        }
         try {
             Method refresh = master.getClass().getMethod("refreshNetwork");
             refresh.invoke(master);
@@ -274,7 +285,11 @@ public final class BridgeTile extends TileEntity {
 
     @Override public void readFromNBT(NBTTagCompound compound) {
         super.readFromNBT(compound);
-        hasSsnMaster = compound.getBoolean("ssnHasMaster");
+        hasSsnMaster = compound.getBoolean("ssnHasMaster")
+                && compound.hasKey("ssnMasterDimension")
+                && compound.hasKey("ssnMasterX")
+                && compound.hasKey("ssnMasterY")
+                && compound.hasKey("ssnMasterZ");
         if (hasSsnMaster) {
             ssnMasterDimension = compound.getInteger("ssnMasterDimension");
             ssnMasterPosition = new BlockPos(compound.getInteger("ssnMasterX"),
