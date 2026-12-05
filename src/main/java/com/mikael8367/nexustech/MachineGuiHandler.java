@@ -34,8 +34,7 @@ public final class MachineGuiHandler implements IGuiHandler {
         if (id != 0) return null;
         TileEntity tile = world.getTileEntity(pos);
         if (!(tile instanceof MachineTile) || ((MachineTile)tile).kind == MachineTile.Kind.CABLE
-                || !(world.getBlockState(pos).getBlock() instanceof MachineBlock)
-                || ((MachineBlock) world.getBlockState(pos).getBlock()).kind != ((MachineTile) tile).kind) return null;
+                || !MachineContainer.blockMatchesTile(world.getBlockState(pos).getBlock(), (MachineTile) tile)) return null;
         MachineContainer container = new MachineContainer(player.inventory, (MachineTile)tile);
         return container.canInteractWith(player) ? container : null;
     }
