@@ -98,7 +98,8 @@ public final class BridgeTile extends TileEntity {
         if (ssnConnectable != null) return ssnConnectable;
         final SsnBinding binding = getSsnBinding();
         if (binding == null) return null;
-        ssnConnectable = Proxy.newProxyInstance(binding.connectableType.getClassLoader(),
+        try {
+            ssnConnectable = Proxy.newProxyInstance(binding.connectableType.getClassLoader(),
                 new Class<?>[] { binding.connectableType }, new InvocationHandler() {
                     @Override public Object invoke(Object proxy, Method method, Object[] args) throws Throwable {
                         String name = method.getName();
@@ -121,7 +122,10 @@ public final class BridgeTile extends TileEntity {
                         throw new UnsupportedOperationException("Unsupported SSN connectable method: " + name);
                     }
                 });
-        return ssnConnectable;
+            return ssnConnectable;
+        } catch (RuntimeException | LinkageError ex) {
+            return null;
+        }
     }
 
     private void setSsnMaster(Object value, SsnBinding binding) {
@@ -132,12 +136,22 @@ public final class BridgeTile extends TileEntity {
             return;
         }
         try {
-            if (!binding.dimPosType.isInstance(value)) return;
+            if (!binding.dimPosType.isInstance(value)) {
+                hasSsnMaster = false;
+                ssnMasterPosition = null;
+                markDirty();
+                return;
+            }
             int dimension = binding.dimensionField.getInt(value);
             Object rawPosition = binding.blockPosMethod.invoke(value);
             if (!(rawPosition instanceof BlockPos)) return;
             BlockPos position = ((BlockPos) rawPosition).toImmutable();
-            if (getWorld() == null || position.equals(getPos()) || dimension != getWorld().provider.getDimension()) return;
+            if (getWorld() == null || position.equals(getPos()) || dimension != getWorld().provider.getDimension()) {
+                hasSsnMaster = false;
+                ssnMasterPosition = null;
+                markDirty();
+                return;
+            }
             hasSsnMaster = true;
             ssnMasterDimension = dimension;
             ssnMasterPosition = position;
@@ -172,14 +186,18 @@ public final class BridgeTile extends TileEntity {
             if (SSN_MASTER.equals(neighbor.getClass().getName())) {
                 masterPosition = neighborPos;
             } else if (neighbor.hasCapability(binding.capability, side.getOpposite())) {
-                Object connectable = neighbor.getCapability((Capability) binding.capability, side.getOpposite());
-                if (connectable != null && binding.connectableType.isInstance(connectable)) {
-                    Object master = binding.getMasterPosMethod.invoke(connectable);
-                    if (master != null && binding.dimPosType.isInstance(master)
-                            && binding.dimensionField.getInt(master) == currentWorld.provider.getDimension()) {
-                        Object raw = binding.blockPosMethod.invoke(master);
-                        if (raw instanceof BlockPos) masterPosition = ((BlockPos) raw).toImmutable();
+                try {
+                    Object connectable = neighbor.getCapability((Capability) binding.capability, side.getOpposite());
+                    if (connectable != null && binding.connectableType.isInstance(connectable)) {
+                        Object master = binding.getMasterPosMethod.invoke(connectable);
+                        if (master != null && binding.dimPosType.isInstance(master)
+                                && binding.dimensionField.getInt(master) == currentWorld.provider.getDimension()) {
+                            Object raw = binding.blockPosMethod.invoke(master);
+                            if (raw instanceof BlockPos) masterPosition = ((BlockPos) raw).toImmutable();
+                        }
                     }
+                } catch (ReflectiveOperationException | RuntimeException | LinkageError ignored) {
+                    // Ignore incompatible or transient neighbor data.
                 }
             }
 
